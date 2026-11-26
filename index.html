@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta Tech · Práctica de Tecnología</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un compañero paciente que acompaña a quien apenas conoce la computadora; frases cortas, ánimo, cero jerga sin explicar.
+   IDEA: un mapa de ruta tipo juego de mesa: cada parada es una misión con niveles, y una mochila guarda las "ideas clave" que se repiten.
+   PICTURE: el camino serpenteante con 7 paradas y Bit, el robot guía; dentro de cada nivel, el propio ejercicio es la imagen.
+   COLOUR and TYPE: cielo #2b6cff dominante, blanco, coral #ff5a3c de acento y amarillo #ffc928 para XP; Baloo 2 + Nunito, código en Courier Prime.
+   LAYOUT: barra superior con XP y mochila; inicio = mapa; misión = lista de niveles a la izquierda y escenario a la derecha (se apila en celular). */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4ff,#0d1530);--panel:light-dark(#ffffff,#16204a);--panel2:light-dark(#f5f8ff,#1c2858);
+--ink:light-dark(#13203f,#eef2ff);--mute:light-dark(#53617f,#a9b4d6);--line:light-dark(#d5def0,#2c3a72);
+--sky:#2b6cff;--sky2:light-dark(#dce7ff,#22336e);--coral:#ff5a3c;--sun:#ffc928;--ok:#14a46b;--okbg:light-dark(#e2f7ee,#123d34);--bad:#e0413a;--badbg:light-dark(#fde8e6,#4a1d22);
+--code:light-dark(#0f1733,#0a1028);--codeink:#e6ecff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.2vw,34px)}h3{font-size:20px}
+p{margin:.3em 0 .8em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+code,pre,.mono{font-family:"Courier Prime",ui-monospace,monospace}
+code{background:var(--sky2);padding:1px 6px;border-radius:6px;font-size:.92em;overflow-wrap:anywhere}
+.top{position:sticky;top:0;z-index:20;background:var(--sky);color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px);flex-wrap:wrap;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.brand{display:flex;align-items:center;gap:8px;font:800 24px "Baloo 2",Nunito,system-ui,sans-serif;color:#fff;background:none;border:0;padding:0}
+.brand svg{width:38px;height:38px}
+.xp{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}
+.bar{width:150px;height:12px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .5s}
+.rank{font-weight:800;font-size:14px;white-space:nowrap}
+.tbtn{background:#fff;color:var(--sky);border:0;border-radius:12px;padding:8px 14px;font-weight:800;min-height:44px}
+.tbtn.ghost{background:rgba(255,255,255,.16);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 80px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center}
+.hero p.lead{font-size:18px;color:var(--mute);max-width:56ch}
+.road{position:relative;background:var(--panel);border-radius:28px;padding:10px;box-shadow:0 10px 30px rgba(20,40,100,.12)}
+.road svg{width:100%;height:auto;display:block}
+.stop{cursor:pointer}.stop:focus{outline:none}.stop:focus circle.ring{stroke:var(--sun);stroke-width:6}
+.stop text{font:800 15px "Baloo 2",Nunito,system-ui,sans-serif;fill:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:26px}
+.card{background:var(--panel);border-radius:20px;padding:18px;border:2px solid var(--line);display:flex;flex-direction:column;gap:8px;text-align:left}
+.card:hover{border-color:var(--sky)}
+.card .num{font:800 14px "Baloo 2",Nunito,system-ui,sans-serif;color:#fff;border-radius:10px;padding:2px 10px;align-self:flex-start}
+.card h3{margin:0}.card p{color:var(--mute);margin:0;font-size:15px}
+.prog{height:8px;background:var(--sky2);border-radius:8px;overflow:hidden;margin-top:auto}.prog i{display:block;height:100%;background:var(--ok)}
+.mission{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start}
+.side{background:var(--panel);border-radius:20px;padding:14px;position:sticky;top:84px;border:2px solid var(--line)}
+.side h3{font-size:18px;padding:4px 6px}
+.lv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:9px 8px;min-height:44px;font-weight:700}
+.lv:hover{background:var(--panel2)}.lv.on{background:var(--sky2)}
+.lv .dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 13px "Baloo 2",Nunito,system-ui,sans-serif;background:var(--panel2);border:2px solid var(--line)}
+.lv.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.task{background:var(--panel2);border-radius:14px;padding:12px;font-size:14px;margin-top:12px;color:var(--mute)}
+.task b{color:var(--ink)}
+.stage{background:var(--panel);border-radius:24px;padding:clamp(16px,3vw,30px);border:2px solid var(--line);min-height:420px}
+.bit{display:flex;gap:14px;align-items:flex-start;margin:6px 0 18px}
+.bit svg{flex:none;width:64px;height:64px}
+.bubble{background:var(--sky2);border-radius:4px 18px 18px 18px;padding:12px 16px;font-size:16px;flex:1}
+.idea{display:inline-flex;align-items:center;gap:6px;background:var(--sun);color:#3a2a00;font-weight:800;font-size:13px;border-radius:20px;padding:3px 12px;margin-bottom:8px;border:0}
+.btn{background:var(--sky);color:#fff;border:0;border-radius:14px;padding:10px 18px;font-weight:800;min-height:44px}
+.btn.alt{background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+.btn.coral{background:var(--coral)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{border-radius:14px;padding:12px 16px;margin:12px 0;font-weight:600}
+.fb.ok{background:var(--okbg);color:light-dark(#0b5b3b,#9ff0cd)}.fb.no{background:var(--badbg);color:light-dark(#8a1d17,#ffc2bd)}
+.opt{display:block;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;min-height:44px;font-weight:600}
+.opt:hover{border-color:var(--sky)}.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.qhead{display:flex;justify-content:space-between;color:var(--mute);font-weight:700;font-size:14px}
+.sort li{display:flex;align-items:center;gap:8px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin:8px 0;list-style:none}
+.sort{padding:0;margin:0}.sort li span{flex:1;font-weight:600}
+.sort li.ok{border-color:var(--ok)}.sort li.no{border-color:var(--bad)}
+.mini{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font-weight:800}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.bin{border:2px dashed var(--line);border-radius:16px;padding:10px;min-height:90px;background:var(--panel2)}
+.bin h4{margin:0 0 6px;font:800 15px "Baloo 2",Nunito,system-ui,sans-serif}
+.chip{display:inline-block;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin:4px;font-weight:600;font-size:14px}
+.chip.ok{border-color:var(--ok)}.chip.no{border-color:var(--bad)}
+.pool .chip{cursor:pointer;min-height:40px}.pool .chip.sel{border-color:var(--sky);background:var(--sky2)}
+.learn{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lcard{background:var(--panel2);border-radius:16px;padding:14px;border:2px solid var(--line)}
+.lcard h4{margin:0 0 4px;font:800 18px "Baloo 2",Nunito,system-ui,sans-serif}.lcard p{font-size:15px;margin:0 0 4px}
+.lcard .tag{font-size:12px;font-weight:800;color:var(--sky)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+label.f{display:block;font-weight:700;font-size:14px;margin:8px 0 4px}
+input.t,select.t,textarea.t{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);font-size:16px;min-height:44px}
+textarea.t{min-height:90px;resize:vertical}
+.big{font:800 clamp(28px,5vw,44px) "Baloo 2",Nunito,system-ui,sans-serif;white-space:nowrap}
+/* laboratorio */
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.ed{display:flex;background:var(--code);border-radius:16px;overflow:hidden;min-height:340px}
+.gut{padding:12px 6px 12px 10px;color:#6c7aa8;font:15px/1.5 "Courier Prime","Courier New",Courier,monospace;text-align:right;user-select:none;white-space:pre;overflow:hidden}
+.gut b{color:var(--sun);background:rgba(255,201,40,.18);display:block;border-radius:4px}
+.gut i{color:#ff8a75;font-style:normal;display:block;background:rgba(255,90,60,.2);border-radius:4px}
+.code{flex:1;border:0;background:transparent;color:var(--codeink);font:15px/1.5 "Courier Prime","Courier New",Courier,monospace;padding:12px;resize:vertical;min-height:340px;white-space:pre;overflow:auto;tab-size:2}
+.code:focus{outline:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tab{border:2px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px}
+.tab.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.cons{background:var(--code);color:var(--codeink);border-radius:16px;padding:12px;font:15px/1.5 "Courier Prime","Courier New",Courier,monospace;min-height:260px;max-height:420px;overflow:auto}
+.cons .in{color:var(--sun)}.cons .er{color:#ff9d8c}.cons .sys{color:#7f8cb8}
+.cons form{display:flex;gap:6px;margin-top:6px}.cons input{flex:1;background:#1d2a5a;border:1px solid #3b4a8a;border-radius:8px;color:#fff;padding:6px 8px;font:inherit;min-height:36px}
+.boxes{display:flex;flex-wrap:wrap;gap:10px}
+.box{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-width:96px}
+.box small{display:block;font-weight:800;color:var(--sky);font-size:12px}.box span{font:600 15px "Courier Prime","Courier New",Courier,monospace;overflow-wrap:anywhere}
+.box.flash{border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,201,40,.35)}
+.tbl{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{background:var(--sky2)}.tbl td.n{text-align:right;font-family:"Courier Prime","Courier New",Courier,monospace}
+.tbl input{width:100%;min-width:70px;border:2px solid var(--line);border-radius:8px;padding:6px;background:var(--panel);min-height:36px}
+.tbl input.ok{border-color:var(--ok)}.tbl input.no{border-color:var(--bad)}
+.scroll{overflow-x:auto}
+.flowwrap svg{max-width:100%;height:auto}.flowwrap.zoom svg{max-width:none}.flowwrap{background:#fff;border-radius:16px;padding:10px;overflow:auto;max-height:560px}
+.flow .fl{fill:none;stroke:#2a3558;stroke-width:1.6}.flow .fa{fill:#2a3558}
+.flow .fr{fill:#dce7ff;stroke:#2b6cff;stroke-width:1.6}.flow .fp{fill:#fff3c6;stroke:#d49b00;stroke-width:1.6}
+.flow .fd{fill:#ffe1da;stroke:#ff5a3c;stroke-width:1.6}.flow .fo{fill:#d8f5e8;stroke:#14a46b;stroke-width:1.6}.flow .fs{fill:#eadcff;stroke:#7a4cff;stroke-width:1.6}
+.flow .ft{font:12px "Courier Prime",monospace;text-anchor:middle;fill:#13203f}.flow .fb{font:700 11px Nunito,sans-serif;fill:#c23a1f}
+.challenge{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--panel2)}
+.challenge.done{border-color:var(--ok)}
+.challenge h4{margin:0;font:800 16px "Baloo 2",Nunito,system-ui,sans-serif}
+.challenge p{font-size:14px;margin:4px 0}
+/* bloques */
+.palette{display:flex;flex-wrap:wrap;gap:8px}
+.blk{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:800;border-radius:10px 10px 10px 10px;padding:8px 12px;border:0;min-height:44px;position:relative;font-size:15px}
+.blk input,.blk select{background:#fff;color:#13203f;border:0;border-radius:20px;padding:3px 10px;font-weight:700;min-height:32px;max-width:200px;font-size:15px}
+.b-def{background:#ff8c1a}.b-read{background:#2b9bff}.b-write{background:#9b59ff}.b-set{background:#ff5a8a}.b-if{background:#e6a100}
+.ws{background:var(--panel2);border:2px dashed var(--line);border-radius:16px;padding:12px;min-height:180px}
+.ws .wrow{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}
+.hat{display:inline-block;background:#ffbf00;color:#3a2a00;font-weight:800;padding:8px 16px;border-radius:18px 18px 8px 8px}
+/* cajero */
+.atm{background:linear-gradient(#2a3d7a,#1a2654);border-radius:26px;padding:18px;color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.scr{background:#0a1a2f;border:4px solid #0b0f1e;border-radius:14px;min-height:230px;padding:14px;font:15px/1.5 "Courier Prime","Courier New",Courier,monospace;color:#9ff7d0}
+.scr .h{color:var(--sun);font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pad button{min-height:48px;border-radius:10px;border:0;background:#d9def0;color:#13203f;font:800 18px "Baloo 2",Nunito,system-ui,sans-serif}
+.pad .g{background:#14a46b;color:#fff}.pad .r{background:#e0413a;color:#fff}.pad .y{background:#ffc928}
+.lights{display:flex;flex-wrap:wrap;gap:8px}
+.light{border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;background:var(--panel2);border:2px solid var(--line);color:var(--mute);transition:all .2s}
+.light.on{background:var(--sun);border-color:var(--sun);color:#3a2a00;transform:scale(1.06)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slot{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px;font-size:12px;min-height:58px}
+.slot b{display:block;color:var(--sky);font-size:12px}
+/* mapa mental */
+.mmtree{font-size:15px}
+.mmnode{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.mmnode input{flex:1;min-width:140px}
+.mmnode select{width:auto;min-width:130px}
+.mmsvg svg{max-width:100%;height:auto;display:block}.mmsvg{background:#fff;border-radius:16px;overflow:auto;max-height:640px;border:2px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin:3px 10px 3px 0;font-size:13px;font-weight:700}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+/* mochila */
+dialog{border:0;border-radius:24px;padding:0;max-width:min(760px,94vw);width:100%;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(8,14,40,.55)}
+.dlg{padding:22px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ik{border-radius:16px;padding:12px;border:2px solid var(--line);background:var(--panel2)}
+.ik.got{border-color:var(--sun)}
+.ik h4{margin:0 0 4px;font:800 17px "Baloo 2",Nunito,system-ui,sans-serif}.ik p{font-size:14px;margin:0}.ik small{color:var(--mute);display:block;margin-top:6px}
+.lock{opacity:.5}
+.gauge{height:22px;background:var(--sky2);border-radius:14px;overflow:hidden}.gauge i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--sun),var(--ok))}
+.scratch{display:flex;flex-direction:column;gap:3px;align-items:flex-start;font-weight:800;font-size:14px}
+.scratch div{color:#fff;padding:7px 12px;border-radius:8px}
+.s-ev{background:#ffbf00;color:#3a2a00!important;border-radius:16px 16px 8px 8px!important}.s-var{background:#ff8c1a}.s-sen{background:#5cb1d6}.s-ctl{background:#ffab19}.s-look{background:#9966ff}.s-list{background:#ff661a}
+.ind{margin-left:22px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:16px;font-weight:800;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.foot{color:var(--mute);font-size:14px;margin-top:40px}
+@media(max-width:900px){.mission{grid-template-columns:1fr}.side{position:static}.lab{grid-template-columns:1fr}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.bar{width:90px}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.top{position:static}.tbl{font-size:13px}.top{gap:8px}.brand{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.top,.side,.noprint{display:none!important}body{background:#fff;color:#000}.stage{border:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home" aria-label="Ir al mapa de misiones"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="18" width="40" height="32" rx="10" fill="#fff"/><rect x="18" y="26" width="28" height="14" rx="6" fill="#13203f"/><circle cx="26" cy="33" r="3.5" fill="#ffc928"/><circle cx="38" cy="33" r="3.5" fill="#ffc928"/><path d="M32 18V9" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="8" r="4" fill="#ff5a3c"/><rect x="6" y="28" width="6" height="12" rx="3" fill="#fff"/><rect x="52" y="28" width="6" height="12" rx="3" fill="#fff"/></svg>Ruta Tech</button>
+  <div class="xp"><span class="rank" id="rank">Explorador</span><div class="bar" aria-hidden="true"><i id="xpbar" style="width:0"></i></div><span class="rank" id="xptxt">0 XP</span>
+  <button class="tbtn" id="bag">Mochila de ideas</button></div>
+</header>
+<main id="app"></main>
+<dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filein" accept=".psc,.txt,.json" hidden>
+<script>/* ===== Mini intérprete PSeInt (subconjunto educativo) ===== */
+const PSI = (() => {
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  class PErr extends Error { constructor(msg, line) { super(msg); this.line = line; } }
+
+  // ---------- Tokenizador ----------
+  function tokenize(src) {
+    const t = []; let i = 0, line = 1; const n = src.length;
+    const push = (type, v, raw) => t.push({ type, v, raw: raw ?? v, line });
+    while (i < n) {
+      const c = src[i];
+      if (c === '\n') { push('nl', '\n'); line++; i++; continue; }
+      if (c === ';') { push('nl', ';'); i++; continue; }
+      if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
+      if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+      if (c === '"' || c === "'" || c === '“' || c === '”') {
+        const close = c === '“' ? '”' : c; let j = i + 1, s = '';
+        while (j < n && src[j] !== close && !(close === '”' && src[j] === '"') && src[j] !== '\n') s += src[j++];
+        if (j >= n || src[j] === '\n') throw new PErr('Abriste comillas y no las cerraste. Revisa que el texto termine con " también.', line);
+        push('str', s); i = j + 1; continue;
+      }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1]))) {
+        let j = i; while (j < n && /[0-9.]/.test(src[j])) j++;
+        const raw = src.slice(i, j); if ((raw.match(/\./g) || []).length > 1) throw new PErr('El número "' + raw + '" tiene dos puntos decimales.', line);
+        push('num', parseFloat(raw), raw); i = j; continue;
+      }
+      if (/[A-Za-zÁÉÍÓÚáéíóúÑñÜü_]/.test(c)) {
+        let j = i; while (j < n && /[A-Za-z0-9ÁÉÍÓÚáéíóúÑñÜü_]/.test(src[j])) j++;
+        const raw = src.slice(i, j); push('id', norm(raw), raw); i = j; continue;
+      }
+      const two = src.substr(i, 2);
+      if (['<-', '<=', '>=', '<>', '==', '!=', '&&', '||'].includes(two)) { push('op', two); i += 2; continue; }
+      if (c === '←') { push('op', '<-'); i++; continue; }
+      if ('+-*/^%()[],:=<>&|~!'.includes(c)) { push('op', c); i++; continue; }
+      throw new PErr('No reconozco el símbolo "' + c + '".', line);
+    }
+    push('nl', '\n'); push('eof', null);
+    return t;
+  }
+
+  // ---------- Parser ----------
+  const ENDERS = ['finproceso', 'finalgoritmo', 'finsubproceso', 'finfuncion', 'sino', 'finsi', 'finmientras', 'finpara', 'finsegun', 'hasta', 'de', 'eof'];
+  function parse(src) {
+    const toks = tokenize(src); let p = 0;
+    const peek = (k = 0) => toks[p + k];
+    const next = () => toks[p++];
+    const isId = (v, k = 0) => peek(k).type === 'id' && peek(k).v === v;
+    const isOp = (v, k = 0) => peek(k).type === 'op' && peek(k).v === v;
+    const skipNl = () => { while (peek().type === 'nl') p++; };
+    const expectId = (v, msg) => { if (!isId(v)) throw new PErr(msg || ('Esperaba la palabra "' + v + '".'), peek().line); return next(); };
+    const lineText = l => (src.split('\n')[l - 1] || '').trim();
+    const program = { main: null, subs: {} };
+
+    // expresiones
+    function expr() { return orE(); }
+    function orE() { let a = andE(); while (isId('o') || isOp('|') || isOp('||')) { next(); a = { k: 'bin', op: 'o', a, b: andE() }; } return a; }
+    function andE() { let a = notE(); while (isId('y') || isOp('&') || isOp('&&')) { next(); a = { k: 'bin', op: 'y', a, b: notE() }; } return a; }
+    function notE() { if (isId('no') || isOp('~') || isOp('!')) { next(); return { k: 'not', a: notE() }; } return cmpE(); }
+    function cmpE() {
+      let a = addE();
+      while (peek().type === 'op' && ['=', '==', '<>', '!=', '<', '>', '<=', '>='].includes(peek().v)) { const op = next().v; a = { k: 'bin', op: op === '==' ? '=' : op === '!=' ? '<>' : op, a, b: addE() }; }
+      return a;
+    }
+    function addE() { let a = mulE(); while (isOp('+') || isOp('-')) { const op = next().v; a = { k: 'bin', op, a, b: mulE() }; } return a; }
+    function mulE() { let a = powE(); while (isOp('*') || isOp('/') || isOp('%') || isId('mod')) { let op = next().v; if (op === '%') op = 'mod'; a = { k: 'bin', op, a, b: powE() }; } return a; }
+    function powE() { const a = unE(); if (isOp('^')) { next(); return { k: 'bin', op: '^', a, b: powE() }; } return a; }
+    function unE() { if (isOp('-')) { next(); return { k: 'neg', a: unE() }; } if (isOp('+')) { next(); return unE(); } return prim(); }
+    function prim() {
+      const t = peek();
+      if (t.type === 'num') { next(); return { k: 'lit', v: t.v }; }
+      if (t.type === 'str') { next(); return { k: 'lit', v: t.v }; }
+      if (isOp('(')) { next(); const e = expr(); if (!isOp(')')) throw new PErr('Falta cerrar un paréntesis ")".', peek().line); next(); return e; }
+      if (t.type === 'id') {
+        if (t.v === 'verdadero') { next(); return { k: 'lit', v: true }; }
+        if (t.v === 'falso') { next(); return { k: 'lit', v: false }; }
+        next();
+        if (isOp('(')) { next(); const args = []; if (!isOp(')')) { args.push(expr()); while (isOp(',')) { next(); args.push(expr()); } } if (!isOp(')')) throw new PErr('Falta cerrar el paréntesis de "' + t.raw + '(...)".', peek().line); next(); return { k: 'call', name: t.v, raw: t.raw, args, line: t.line }; }
+        if (isOp('[')) { next(); const idx = [expr()]; while (isOp(',')) { next(); idx.push(expr()); } if (!isOp(']')) throw new PErr('Falta cerrar el corchete "]".', peek().line); next(); return { k: 'idx', name: t.v, raw: t.raw, idx, line: t.line }; }
+        return { k: 'var', name: t.v, raw: t.raw, line: t.line };
+      }
+      if (t.type === 'nl' || t.type === 'eof') throw new PErr('La línea quedó incompleta: falta un valor o una variable.', t.line);
+      throw new PErr('No esperaba "' + t.raw + '" aquí.', t.line);
+    }
+    function lvalue() {
+      const t = next(); if (t.type !== 'id') throw new PErr('Esperaba el nombre de una variable.', t.line);
+      if (isOp('[')) { next(); const idx = [expr()]; while (isOp(',')) { next(); idx.push(expr()); } if (!isOp(']')) throw new PErr('Falta cerrar el corchete "]".', peek().line); next(); return { k: 'idx', name: t.v, raw: t.raw, idx, line: t.line }; }
+      return { k: 'var', name: t.v, raw: t.raw, line: t.line };
+    }
+    function endLine() { if (isOp(':')) return; if (peek().type !== 'nl' && peek().type !== 'eof') throw new PErr('Sobra algo al final de la línea: "' + peek().raw + '".', peek().line); }
+
+    function block(stops) {
+      const body = [];
+      for (;;) {
+        skipNl(); const t = peek();
+        if (t.type === 'eof') { if (stops.length) throw new PErr('El programa terminó sin cerrar un bloque. Falta "' + stops[0].toUpperCase() + '".', t.line); return body; }
+        if (t.type === 'id' && stops.includes(t.v)) return body;
+        if (t.type === 'id' && ENDERS.includes(t.v) && !stops.includes(t.v) && t.v !== 'de' && t.v !== 'hasta') throw new PErr('Encontré "' + t.raw + '", pero antes falta cerrar con "' + ({finsi:'FinSi',finmientras:'FinMientras',finpara:'FinPara',finsegun:'FinSegun',hasta:'Hasta Que',finalgoritmo:'FinAlgoritmo',finfuncion:'FinFuncion',finsubproceso:'FinSubProceso'}[stops[stops.length-1]] || stops[stops.length-1]) + '" un bloque que abriste más arriba.', t.line);
+        body.push(stmt());
+      }
+    }
+    function stmt() {
+      const t = peek(), L = t.line, base = { line: L, text: lineText(L) };
+      if (t.type !== 'id') throw new PErr('Una instrucción no puede empezar con "' + t.raw + '".', L);
+      const v = t.v;
+      if (v === 'definir') {
+        next(); const names = [lvalue().name]; while (isOp(',')) { next(); names.push(lvalue().name); }
+        expectId('como', 'Después de los nombres va "Como" y el tipo (Real, Entero, Cadena, Logico).');
+        const ty = next(); if (ty.type !== 'id') throw new PErr('Falta el tipo después de "Como".', L);
+        const map = { real: 'num', numero: 'num', numerico: 'num', entero: 'int', cadena: 'str', texto: 'str', caracter: 'str', logico: 'bool' };
+        if (!map[ty.v]) throw new PErr('No conozco el tipo "' + ty.raw + '". Usa Real, Entero, Cadena o Logico.', L);
+        endLine(); return { ...base, k: 'def', names, ty: map[ty.v], tyRaw: ty.raw };
+      }
+      if (v === 'dimension' || v === 'dimensionar') {
+        next(); const arrs = [];
+        do { if (isOp(',')) next(); const nm = next(); const open = isOp('[') || isOp('('); if (!open) throw new PErr('Después del nombre del arreglo van corchetes con el tamaño, por ejemplo: Dimension historial[5]', L); const cl = isOp('[') ? ']' : ')'; next(); const dims = [expr()]; while (isOp(',')) { next(); dims.push(expr()); } if (!isOp(cl)) throw new PErr('Falta cerrar "' + cl + '" en Dimension.', L); next(); arrs.push({ name: nm.v, raw: nm.raw, dims }); } while (isOp(','));
+        endLine(); return { ...base, k: 'dim', arrs };
+      }
+      if (v === 'leer') { next(); const tg = [lvalue()]; while (isOp(',')) { next(); tg.push(lvalue()); } endLine(); return { ...base, k: 'read', tg }; }
+      if (v === 'escribir' || v === 'imprimir' || v === 'mostrar') {
+        next(); let nobr = false; const items = [];
+        if (isId('sin') && isId('saltar', 1)) { next(); next(); nobr = true; }
+        if (peek().type !== 'nl' && peek().type !== 'eof') { items.push(expr()); while (isOp(',')) { next(); items.push(expr()); } }
+        if (isId('sin') && isId('saltar', 1)) { next(); next(); nobr = true; }
+        endLine(); return { ...base, k: 'write', items, nobr };
+      }
+      if (v === 'si') {
+        next(); const cond = expr(); expectId('entonces', 'Después de la condición del Si va la palabra "Entonces".');
+        const yes = block(['sino', 'finsi']); let no = [];
+        if (isId('sino')) { next(); no = block(['finsi']); }
+        expectId('finsi', 'Falta "FinSi" para cerrar el Si de la línea ' + L + '.'); return { ...base, k: 'if', cond, yes, no };
+      }
+      if (v === 'mientras') {
+        next(); const cond = expr(); expectId('hacer', 'Después de la condición del Mientras va "Hacer".');
+        const body = block(['finmientras']); next(); return { ...base, k: 'while', cond, body };
+      }
+      if (v === 'repetir') {
+        next(); const body = block(['hasta']);
+        expectId('hasta', 'Falta "Hasta Que" para cerrar el Repetir de la línea ' + L + '.'); expectId('que', 'Se escribe "Hasta Que".');
+        const cond = expr(); return { ...base, k: 'repeat', body, cond };
+      }
+      if (v === 'para') {
+        next(); const vr = lvalue(); if (!(isOp('<-') || isOp('='))) throw new PErr('En el Para se escribe: Para i <- 1 Hasta 5 Hacer', L); next();
+        const from = expr(); expectId('hasta', 'En el Para falta "Hasta".'); const to = expr(); let step = null;
+        if (isId('con')) { next(); expectId('paso'); step = expr(); }
+        expectId('hacer', 'El Para termina su primera línea con "Hacer".'); const body = block(['finpara']); next();
+        return { ...base, k: 'for', vr, from, to, step, body };
+      }
+      if (v === 'segun') {
+        next(); const subj = expr(); expectId('hacer', 'Después de "Segun variable" va "Hacer".');
+        const cases = []; let def = null;
+        for (;;) {
+          skipNl();
+          if (isId('finsegun')) { next(); break; }
+          if (peek().type === 'eof') throw new PErr('Falta "FinSegun" para cerrar el Segun de la línea ' + L + '.', L);
+          if (isId('de') && isId('otro', 1)) { next(); next(); expectId('modo'); if (isOp(':')) next(); def = block(['finsegun']); continue; }
+          if (isId('caso')) next();
+          const vals = [expr()]; while (isOp(',')) { next(); vals.push(expr()); }
+          if (!isOp(':')) throw new PErr('Cada opción del Segun termina con dos puntos, por ejemplo:  1:', peek().line);
+          next(); const cl = peek().line;
+          const body = caseBlock(); cases.push({ vals, body, line: cl });
+        }
+        return { ...base, k: 'switch', subj, cases, def };
+      }
+      if (['finproceso', 'finalgoritmo'].includes(v)) throw new PErr('"' + t.raw + '" aparece antes de tiempo.', L);
+      if (v === 'limpiar' || v === 'borrar') { next(); if (isId('pantalla')) next(); return { ...base, k: 'cls' }; }
+      if (v === 'esperar') { while (peek().type !== 'nl' && peek().type !== 'eof') next(); return { ...base, k: 'nop' }; }
+      // asignación o llamada
+      if (isOp('<-', 1) || isOp('=', 1) || isOp('[', 1)) {
+        const lv = lvalue(); if (!(isOp('<-') || isOp('='))) throw new PErr('Para guardar un valor usa la flecha:  variable <- valor', L); next();
+        const e = expr(); endLine(); return { ...base, k: 'assign', lv, e };
+      }
+      next();
+      let args = [];
+      if (isOp('(')) { next(); if (!isOp(')')) { args.push(expr()); while (isOp(',')) { next(); args.push(expr()); } } if (!isOp(')')) throw new PErr('Falta cerrar el paréntesis.', L); next(); }
+      if (peek().type !== 'nl' && peek().type !== 'eof') {
+        throw new PErr('No entiendo la instrucción "' + t.raw + '". ¿Querías escribir Escribir, Leer, Si...? ¿O te faltó la flecha <- para guardar un valor?', L);
+      }
+      return { ...base, k: 'callst', name: v, raw: t.raw, args };
+    }
+    // bloque de un caso del Segun: termina cuando la siguiente línea es otra etiqueta "valor:" o "de otro modo" o finsegun
+    function caseBlock() {
+      const body = [];
+      for (;;) {
+        skipNl(); if (isId('finsegun') || (isId('de') && isId('otro', 1)) || peek().type === 'eof') return body;
+        // ¿la línea es una etiqueta?
+        let k = 0, depth = 0, label = false;
+        while (peek(k).type !== 'nl' && peek(k).type !== 'eof') { const tk = peek(k); if (tk.type === 'op' && (tk.v === '(' || tk.v === '[')) depth++; if (tk.type === 'op' && (tk.v === ')' || tk.v === ']')) depth--; if (tk.type === 'op' && tk.v === ':' && depth === 0) { label = true; break; } k++; }
+        if (label) return body;
+        body.push(stmt());
+      }
+    }
+    function params() {
+      const ps = []; if (!isOp('(')) return ps; next();
+      while (!isOp(')')) { const nm = next(); if (nm.type !== 'id') throw new PErr('Esperaba el nombre de un parámetro.', nm.line); let ref = false; if (isId('por')) { next(); const m = next(); ref = m.v === 'referencia'; } ps.push({ name: nm.v, ref }); if (isOp(',')) next(); else if (!isOp(')')) throw new PErr('Los parámetros se separan con comas.', nm.line); }
+      next(); return ps;
+    }
+    // programa
+    for (;;) {
+      skipNl(); const t = peek(); if (t.type === 'eof') break;
+      if (t.type === 'id' && (t.v === 'proceso' || t.v === 'algoritmo')) {
+        next(); const nm = next(); const body = block(['finproceso', 'finalgoritmo']); next();
+        if (program.main) throw new PErr('Solo puede haber un Algoritmo/Proceso principal.', t.line);
+        program.main = { name: nm.raw, body, line: t.line };
+      } else if (t.type === 'id' && (t.v === 'subproceso' || t.v === 'funcion' || t.v === 'subalgoritmo')) {
+        next(); let ret = null; let nm = next();
+        if (isOp('<-') || isOp('=')) { next(); ret = nm.v; nm = next(); }
+        const ps = params(); const body = block(['finsubproceso', 'finfuncion', 'finsubalgoritmo']); next();
+        program.subs[nm.v] = { name: nm.raw, ret, ps, body, line: t.line };
+      } else throw new PErr('Todo el programa debe ir dentro de "Algoritmo Nombre ... FinAlgoritmo". Encontré "' + t.raw + '" afuera.', t.line);
+    }
+    if (!program.main) throw new PErr('No encontré el inicio. Tu programa debe empezar con:  Algoritmo NombreDelPrograma', 1);
+    return program;
+  }
+
+  // ---------- Ejecución ----------
+  const fmt = v => {
+    if (typeof v === 'boolean') return v ? 'VERDADERO' : 'FALSO';
+    if (typeof v === 'number') { if (!isFinite(v)) return String(v); return String(parseFloat(v.toFixed(6))); }
+    if (v && v.arr) return '[arreglo]';
+    return String(v);
+  };
+  function makeArr(dims) { const size = dims.reduce((a, b) => a * b, 1); return { arr: true, dims, data: new Array(size).fill(undefined) }; }
+
+  function* run(prog, io) {
+    const out = io.out; let steps = 0; const MAX = io.maxSteps || 200000;
+    const globalsTypes = {};
+    function newEnv() { return { vars: {}, types: {} }; }
+    function cell(env, name, line, create) {
+      if (env.vars[name]) return env.vars[name];
+      if (!create) throw new PErr('La variable "' + name + '" no existe todavía. ¿La definiste o le diste un valor antes?', line);
+      return (env.vars[name] = { v: undefined });
+    }
+    function getVal(env, name, line, raw) {
+      const c = env.vars[name];
+      if (!c || c.v === undefined) throw new PErr('La variable "' + (raw || name) + '" se usa pero aún no tiene valor. Primero léela (Leer) o asígnale algo con <-.', line);
+      return c.v;
+    }
+    function index(env, node) {
+      const a = getVal(env, node.name, node.line, node.raw); if (!a.arr) throw new PErr('"' + node.raw + '" no es un arreglo. Usa Dimension ' + node.raw + '[tamaño] primero.', node.line);
+      if (node.idx.length !== a.dims.length) throw new PErr('El arreglo "' + node.raw + '" tiene ' + a.dims.length + ' dimensión(es).', node.line);
+      let off = 0;
+      node.idx.forEach((ie, k) => { const i = ev(env, ie); if (!Number.isInteger(i) || i < 1 || i > a.dims[k]) throw new PErr('Te saliste del arreglo "' + node.raw + '": pediste la posición ' + fmt(i) + ' pero va de 1 a ' + a.dims[k] + '.', node.line); off = off * a.dims[k] + (i - 1); });
+      return { a, off };
+    }
+    const num = (x, line, what) => { if (typeof x !== 'number') throw new PErr('Se esperaba un número en ' + what + ', pero hay ' + (typeof x === 'string' ? 'texto "' + x + '"' : fmt(x)) + '.', line); return x; };
+    const BI = {
+      raiz: x => Math.sqrt(x), rc: x => Math.sqrt(x), abs: Math.abs, ln: Math.log, exp: Math.exp, sen: Math.sin, cos: Math.cos, tan: Math.tan,
+      trunc: Math.trunc, redon: x => Math.round(x), azar: x => Math.floor(Math.random() * x), aleatorio: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+      longitud: s => String(s).length, mayusculas: s => String(s).toUpperCase(), minusculas: s => String(s).toLowerCase(),
+      subcadena: (s, a, b) => String(s).substring(a - 1, b), concatenar: (a, b) => String(a) + String(b),
+      convertiranumero: s => { const n = parseFloat(s); return isNaN(n) ? 0 : n; }, convertiratexto: x => fmt(x)
+    };
+    function ev(env, e) {
+      switch (e.k) {
+        case 'lit': return e.v;
+        case 'var': { const v = getVal(env, e.name, e.line, e.raw); return v; }
+        case 'idx': { const { a, off } = index(env, e); const v = a.data[off]; if (v === undefined) throw new PErr('La casilla ' + e.raw + '[' + e.idx.map(x => fmt(ev(env, x))).join(',') + '] está vacía todavía.', e.line); return v; }
+        case 'neg': return -num(ev(env, e.a), e.line, 'el signo menos');
+        case 'not': return !ev(env, e.a);
+        case 'call': {
+          if (BI[e.name]) return BI[e.name](...e.args.map(a => ev(env, a)));
+          const sub = prog.subs[e.name]; if (!sub) throw new PErr('No existe la función "' + e.raw + '".', e.line);
+          if (!sub.ret) throw new PErr('"' + e.raw + '" es un SubProceso que no regresa valor; no se puede usar dentro de una expresión.', e.line);
+          return callSubSync(env, sub, e.args, e.line);
+        }
+        case 'bin': {
+          if (e.op === 'y') return !!ev(env, e.a) && !!ev(env, e.b);
+          if (e.op === 'o') return !!ev(env, e.a) || !!ev(env, e.b);
+          const a = ev(env, e.a), b = ev(env, e.b);
+          switch (e.op) {
+            case '+': if (typeof a === 'string' || typeof b === 'string') return fmt(a) + fmt(b); return num(a, e.line, 'la suma') + num(b, e.line, 'la suma');
+            case '-': return num(a, e.line, 'la resta') - num(b, e.line, 'la resta');
+            case '*': return num(a, e.line, 'la multiplicación') * num(b, e.line, 'la multiplicación');
+            case '/': if (num(b, e.line, 'la división') === 0) throw new PErr('No se puede dividir entre cero.', e.line); return num(a, e.line, 'la división') / b;
+            case '^': return Math.pow(num(a, e.line, 'la potencia'), num(b, e.line, 'la potencia'));
+            case 'mod': return num(a, e.line, 'MOD') % num(b, e.line, 'MOD');
+            case '=': return a === b || (typeof a === 'string' && typeof b === 'string' && a === b);
+            case '<>': return a !== b; case '<': return a < b; case '>': return a > b; case '<=': return a <= b; case '>=': return a >= b;
+          }
+        }
+      }
+      throw new PErr('Expresión desconocida', e.line);
+    }
+    // las funciones que regresan valor no pueden pedir Leer (simplificación)
+    function callSubSync(env, sub, args, line) {
+      const g = callSub(env, sub, args, line); let r = g.next();
+      while (!r.done) { if (r.value && r.value.type === 'input') throw new PErr('Dentro de una Funcion que regresa valor no uses Leer; lee el dato antes y pásalo como parámetro.', line); r = g.next(); }
+      return r.value;
+    }
+    function* callSub(env, sub, args, line) {
+      if (args.length !== sub.ps.length) throw new PErr('"' + sub.name + '" necesita ' + sub.ps.length + ' dato(s) entre paréntesis y le diste ' + args.length + '.', line);
+      const local = newEnv();
+      sub.ps.forEach((p, i) => {
+        const a = args[i];
+        if ((p.ref || (a.k === 'var' && env.vars[a.name] && env.vars[a.name].v && env.vars[a.name].v.arr)) && a.k === 'var') local.vars[p.name] = cell(env, a.name, line, true);
+        else local.vars[p.name] = { v: ev(env, a) };
+      });
+      if (sub.ret) local.vars[sub.ret] = local.vars[sub.ret] || { v: undefined };
+      io.depth = (io.depth || 0) + 1; if (io.depth > 200) throw new PErr('Demasiadas llamadas una dentro de otra.', line);
+      yield* block(local, sub.body, sub.name);
+      io.depth--;
+      if (sub.ret) { const v = local.vars[sub.ret].v; if (v === undefined) throw new PErr('La función "' + sub.name + '" terminó sin darle valor a "' + sub.ret + '".', line); return v; }
+    }
+    function assignTo(env, lv, val, line) {
+      if (lv.k === 'idx') { const { a, off } = index(env, lv); a.data[off] = val; return; }
+      const c = cell(env, lv.name, line, true);
+      if (c.v && c.v.arr) throw new PErr('"' + lv.raw + '" es un arreglo; indica la casilla, por ejemplo ' + lv.raw + '[1].', line);
+      const ty = env.types[lv.name];
+      if (ty === 'num' || ty === 'int') { if (typeof val !== 'number') throw new PErr('"' + lv.raw + '" se definió como número y le quieres guardar ' + (typeof val === 'string' ? 'el texto "' + val + '"' : fmt(val)) + '.', line); if (ty === 'int' && !Number.isInteger(val)) throw new PErr('"' + lv.raw + '" es Entero y le quieres guardar ' + fmt(val) + ' (tiene decimales). Usa Real o TRUNC().', line); }
+      if (ty === 'str' && typeof val !== 'string') val = fmt(val);
+      if (ty === 'bool' && typeof val !== 'boolean') throw new PErr('"' + lv.raw + '" es Logico; solo guarda VERDADERO o FALSO.', line);
+      c.v = val;
+    }
+    function snapshot(env) { const o = {}; for (const k in env.vars) { const v = env.vars[k].v; o[k] = v && v.arr ? '[' + v.data.map(x => x === undefined ? '·' : fmt(x)).join(', ') + ']' : v === undefined ? '' : fmt(v); } return o; }
+    function* block(env, body, scope) {
+      for (const s of body) {
+        if (++steps > MAX) throw new PErr('El programa lleva demasiados pasos. Seguramente hay un ciclo que nunca termina: revisa que la condición del Mientras/Repetir cambie en algún momento.', s.line);
+        yield { type: 'step', line: s.line, scope };
+        const before = out.length;
+        yield* exec(env, s);
+        if (io.trace && ['read', 'assign', 'write', 'def', 'dim', 'callst'].includes(s.k)) io.trace.push({ line: s.line, text: s.text, scope, vars: snapshot(env), out: out.slice(before).join(' ').trim() });
+      }
+    }
+    function* exec(env, s) {
+      switch (s.k) {
+        case 'def': for (const n of s.names) { env.types[n] = s.ty; if (!env.vars[n]) env.vars[n] = { v: undefined }; } return;
+        case 'dim': for (const d of s.arrs) { const dims = d.dims.map(x => ev(env, x)); dims.forEach(x => { if (!Number.isInteger(x) || x < 1) throw new PErr('El tamaño del arreglo debe ser un entero mayor que 0.', s.line); }); cell(env, d.name, s.line, true).v = makeArr(dims); } return;
+        case 'read': for (const tg of s.tg) {
+          const ty = env.types[tg.name];
+          const raw = yield { type: 'input', name: tg.raw, ty, line: s.line };
+          let val = raw;
+          if (ty === 'num' || ty === 'int') { const n = Number(String(raw).trim().replace(',', '.')); if (String(raw).trim() === '' || isNaN(n)) throw new PErr('Escribiste "' + raw + '" pero "' + tg.raw + '" espera un número.', s.line); val = n; }
+          else if (ty === 'bool') { val = /^(v|verdadero|true|1|si)$/i.test(String(raw).trim()); }
+          else if (ty !== 'str') { const t = String(raw).trim(); val = t !== '' && !isNaN(Number(t)) ? Number(t) : String(raw); }
+          else val = String(raw);
+          assignTo(env, tg, val, s.line); io.reads = (io.reads || 0) + 1;
+        } return;
+        case 'write': { const txt = s.items.map(i => fmt(ev(env, i))).join(''); out.push(txt); io.onOut && io.onOut(txt, !s.nobr); return; }
+        case 'assign': assignTo(env, s.lv, ev(env, s.e), s.line); return;
+        case 'if': yield* block(env, ev(env, s.cond) ? s.yes : s.no); return;
+        case 'while': while (ev(env, s.cond)) { yield* block(env, s.body); if (steps > MAX) return; } return;
+        case 'repeat': do { yield* block(env, s.body); } while (!ev(env, s.cond)); return;
+        case 'for': {
+          const from = num(ev(env, s.from), s.line, 'el Para'), to = num(ev(env, s.to), s.line, 'el Para'); const st = s.step ? ev(env, s.step) : (from <= to ? 1 : -1);
+          if (st === 0) throw new PErr('El paso del Para no puede ser 0.', s.line);
+          for (let i = from; st > 0 ? i <= to : i >= to; i += st) { assignTo(env, s.vr, i, s.line); yield* block(env, s.body); }
+          return;
+        }
+        case 'switch': { const v = ev(env, s.subj); for (const c of s.cases) { if (c.vals.some(x => ev(env, x) === v)) { yield* block(env, c.body); return; } } if (s.def) yield* block(env, s.def); return; }
+        case 'callst': {
+          const sub = prog.subs[s.name]; if (!sub) throw new PErr('No existe el subproceso "' + s.raw + '". ¿Lo escribiste igual que en su definición?', s.line);
+          yield* callSub(env, sub, s.args, s.line); return;
+        }
+        case 'cls': out.length = 0; io.onCls && io.onCls(); return;
+        case 'nop': return;
+      }
+    }
+    const env = newEnv(); io.env = env;
+    yield* block(env, prog.main.body, prog.main.name);
+    return env;
+  }
+
+  // Corre un programa completo alimentando entradas automáticamente (para retos)
+  function runAuto(src, feeder, opts = {}) {
+    const res = { out: [], reads: 0, error: null, env: null, trace: [] };
+    try {
+      const prog = parse(src); res.prog = prog;
+      const io = { out: res.out, trace: res.trace, maxSteps: opts.maxSteps || 50000 };
+      const g = run(prog, io); let r = g.next(); let guard = 0;
+      while (!r.done) {
+        if (r.value.type === 'input') { if (++guard > 200) throw new PErr('El programa pidió demasiados datos.', r.value.line); const v = feeder(r.value, io.reads || 0, res.out); if (v == null) { res.stoppedForInput = true; break; } r = g.next(v); }
+        else r = g.next();
+      }
+      res.reads = io.reads || 0; res.env = io.env;
+    } catch (e) { res.error = e; }
+    return res;
+  }
+  // Llama una función del alumno directamente (para revisar subprocesos)
+  function callFn(prog, name, args) {
+    const sub = prog.subs[norm(name)]; if (!sub) throw new PErr('No encontré la función "' + name + '".', 1);
+    const src = 'Algoritmo __t\n__r <- ' + sub.name + '(' + args.map(a => typeof a === 'string' ? '"' + a + '"' : String(a)).join(',') + ')\nFinAlgoritmo';
+    const p2 = parse(src); p2.subs = prog.subs; const io = { out: [] }; const g = run(p2, io); let r = g.next(); while (!r.done) r = g.next();
+    return io.env.vars['__r'].v;
+  }
+
+  // ---------- Diagrama de flujo (SVG) ----------
+  function flow(prog) {
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const cut = s => s.length > 34 ? s.slice(0, 32) + '…' : s;
+    const tw = s => Math.min(300, Math.max(130, cut(s).length * 7.4 + 34));
+    const H = 44, G = 22;
+    const label = s => s.text.replace(/;\s*$/, '');
+    function node(s) {
+      if (['def', 'dim', 'assign', 'read', 'write', 'callst', 'cls', 'nop'].includes(s.k)) {
+        let txt = label(s), shape = 'rect';
+        if (s.k === 'read' || s.k === 'write') shape = 'para'; if (s.k === 'callst') shape = 'sub';
+        const w = tw(txt);
+        return { w: w + 20, h: H, draw: (x, y) => shapeSvg(shape, x + 10, y, w, H, txt) };
+      }
+      if (s.k === 'if') return branches('¿' + cut(exprText(s)) + '?', [{ lab: 'Sí', b: seq(s.yes) }, { lab: 'No', b: seq(s.no) }]);
+      if (s.k === 'switch') return branches(cut(s.text.replace(/hacer/i, '').trim()), s.cases.map(c => ({ lab: c.vals.map(v => v.k === 'lit' ? fmt(v.v) : '…').join(','), b: seq(c.body) })).concat(s.def ? [{ lab: 'Otro', b: seq(s.def) }] : []));
+      if (s.k === 'while' || s.k === 'for') return loopTop(cut(s.k === 'for' ? s.text.replace(/hacer/i, '').trim() : '¿' + exprText(s) + '?'), seq(s.body), s.k === 'for' ? 'Repite' : 'Sí');
+      if (s.k === 'repeat') return loopBottom('¿' + cut(s.text.trim()) + '?', seq(s.body));
+      return { w: 140, h: H, draw: (x, y) => shapeSvg('rect', x, y, 140, H, s.k) };
+    }
+    function exprText(s) { const m = s.text.match(/^\s*(si|mientras)\s+(.*?)\s+(entonces|hacer)\s*$/i); return m ? m[2] : s.text; }
+    function seq(list) {
+      const items = list.map(node); const w = Math.max(140, ...items.map(i => i.w)); const h = items.reduce((a, i) => a + i.h + G, 0) - (items.length ? G : 0);
+      return { w, h: Math.max(h, 0), empty: !items.length, draw: (x, y) => { let s = '', cy = y; items.forEach((it, k) => { s += it.draw(x + (w - it.w) / 2, cy); cy += it.h; if (k < items.length - 1) s += arrow(x + w / 2, cy, x + w / 2, cy + G); cy += G; }); return s; } };
+    }
+    function diamond(cx, y, w, h, t) { return `<polygon class="fd" points="${cx},${y} ${cx + w / 2},${y + h / 2} ${cx},${y + h} ${cx - w / 2},${y + h / 2}"/><text x="${cx}" y="${y + h / 2 + 4}" class="ft">${esc(t)}</text>`; }
+    function branches(cond, brs) {
+      const dw = tw(cond) + 40, dh = 60, gap = 30;
+      const ws = brs.map(b => Math.max(b.b.w, 120)); const tot = Math.max(dw, ws.reduce((a, b) => a + b, 0) + gap * (brs.length - 1));
+      const hb = Math.max(...brs.map(b => b.b.h), 10); const h = dh + 30 + hb + 30;
+      return { w: tot, h, draw: (x, y) => {
+        const cx = x + tot / 2; let s = diamond(cx, y, dw, dh, cond);
+        let bx = x + (tot - (ws.reduce((a, b) => a + b, 0) + gap * (brs.length - 1))) / 2; const by = y + dh + 30, my = by + hb + 18;
+        brs.forEach((b, k) => {
+          const bc = bx + ws[k] / 2;
+          s += `<path class="fl" d="M${cx},${y + dh / 2} ${brs.length === 2 ? `M${k ? cx + dw / 2 : cx - dw / 2},${y + dh / 2} L${bc},${y + dh / 2}` : `M${cx},${y + dh} L${cx},${y + dh + 12} L${bc},${y + dh + 12}`} L${bc},${by}" marker-end="url(#ah)"/>`;
+          s += `<text class="fb" x="${bc + 6}" y="${by - 8}">${esc(b.lab)}</text>`;
+          if (!b.b.empty) s += b.b.draw(bx + (ws[k] - b.b.w) / 2, by);
+          s += `<path class="fl" d="M${bc},${b.b.empty ? by : by + b.b.h} L${bc},${my} L${cx},${my}"/>`;
+          bx += ws[k] + gap;
+        });
+        s += `<path class="fl" d="M${cx},${my} L${cx},${y + h}"/>`; return s;
+      } };
+    }
+    function loopTop(cond, body, yes) {
+      const dw = tw(cond) + 40, dh = 60, side = 40; const w = Math.max(dw, body.w) + side * 2; const h = dh + 26 + body.h + 26 + 20;
+      return { w, h, draw: (x, y) => {
+        const cx = x + w / 2; let s = diamond(cx, y, dw, dh, cond); const by = y + dh + 26;
+        s += arrow(cx, y + dh, cx, by) + `<text class="fb" x="${cx + 6}" y="${by - 8}">${yes}</text>`;
+        if (!body.empty) s += body.draw(cx - body.w / 2, by);
+        const be = by + body.h;
+        s += `<path class="fl" d="M${cx},${be} L${cx},${be + 12} L${x + 8},${be + 12} L${x + 8},${y + dh / 2} L${cx - dw / 2},${y + dh / 2}" marker-end="url(#ah)"/>`;
+        s += `<path class="fl" d="M${cx + dw / 2},${y + dh / 2} L${x + w - 8},${y + dh / 2} L${x + w - 8},${y + h - 6} L${cx},${y + h - 6} L${cx},${y + h}"/><text class="fb" x="${cx + dw / 2 + 6}" y="${y + dh / 2 - 6}">No</text>`;
+        return s;
+      } };
+    }
+    function loopBottom(cond, body) {
+      const dw = tw(cond) + 40, dh = 60, side = 40; const w = Math.max(dw, body.w) + side * 2; const h = 14 + body.h + 24 + dh + 20;
+      return { w, h, draw: (x, y) => {
+        const cx = x + w / 2; let s = ''; const by = y + 14; s += `<path class="fl" d="M${cx},${y} L${cx},${by}"/>`;
+        if (!body.empty) s += body.draw(cx - body.w / 2, by);
+        const dy = by + body.h + 24; s += arrow(cx, by + body.h, cx, dy) + diamond(cx, dy, dw, dh, cond);
+        s += `<path class="fl" d="M${cx - dw / 2},${dy + dh / 2} L${x + 8},${dy + dh / 2} L${x + 8},${y + 6} L${cx},${y + 6}" marker-end="url(#ah)"/><text class="fb" x="${x + 12}" y="${dy + dh / 2 - 6}">No</text>`;
+        s += `<path class="fl" d="M${cx},${dy + dh} L${cx},${y + h}"/><text class="fb" x="${cx + 6}" y="${dy + dh + 14}">Sí</text>`;
+        return s;
+      } };
+    }
+    function shapeSvg(shape, x, y, w, h, t) {
+      const tt = `<text x="${x + w / 2}" y="${y + h / 2 + 4}" class="ft">${esc(cut(t))}</text><title>${esc(t)}</title>`;
+      if (shape === 'para') return `<polygon class="fp" points="${x + 12},${y} ${x + w},${y} ${x + w - 12},${y + h} ${x},${y + h}"/>` + tt;
+      if (shape === 'sub') return `<rect class="fs" x="${x}" y="${y}" width="${w}" height="${h}"/><line class="fl" x1="${x + 8}" y1="${y}" x2="${x + 8}" y2="${y + h}"/><line class="fl" x1="${x + w - 8}" y1="${y}" x2="${x + w - 8}" y2="${y + h}"/>` + tt;
+      if (shape === 'oval') return `<rect class="fo" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/>` + tt;
+      return `<rect class="fr" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>` + tt;
+    }
+    function arrow(x1, y1, x2, y2) { return `<path class="fl" d="M${x1},${y1} L${x2},${y2}" marker-end="url(#ah)"/>`; }
+    function chart(title, body, endTxt) {
+      const b = seq(body); const w = Math.max(b.w, 160) + 60; const ov = 44;
+      const h = ov + G + b.h + (b.empty ? 0 : G) + ov + 20;
+      const cx = w / 2; let s = shapeSvg('oval', cx - 80, 10, 160, ov, title); let y = 10 + ov;
+      s += arrow(cx, y, cx, y + G); y += G; if (!b.empty) { s += b.draw(cx - b.w / 2, y); y += b.h; s += arrow(cx, y, cx, y + G); y += G; }
+      s += shapeSvg('oval', cx - 80, y, 160, ov, endTxt);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${y + ov + 12}" width="${w}" height="${y + ov + 12}" class="flow"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" class="fa"/></marker></defs>${s}</svg>`;
+    }
+    const parts = [{ name: 'Algoritmo ' + prog.main.name, svg: chart('Inicio', prog.main.body, 'Fin') }];
+    for (const k in prog.subs) { const sb = prog.subs[k]; parts.push({ name: (sb.ret ? 'Función ' : 'SubProceso ') + sb.name, svg: chart(sb.name + '(' + sb.ps.map(p => p.name).join(', ') + ')', sb.body, sb.ret ? 'Regresa ' + sb.ret : 'Fin') }); }
+    return parts;
+  }
+
+  return { parse, run, runAuto, callFn, flow, fmt, PErr };
+})();
+if (typeof module !== 'undefined') module.exports = PSI;
+</script>
+<script>/* ===== Contenido del juego ===== */
+const IDEAS = [
+  { id: 1, n: 'Paso a paso', d: 'Un algoritmo es una lista de pasos en orden. Si cambias el orden, cambia el resultado. La computadora no adivina: hace exactamente lo que le dices.' },
+  { id: 2, n: 'Entrada → Proceso → Salida', d: 'Todo sistema recibe datos (entrada), los transforma (proceso) y entrega un resultado (salida). Teclado → CPU → pantalla. Precio → ×0.16 → IVA. Video → notas → mapa mental.' },
+  { id: 3, n: 'Cajas con nombre', d: 'Una variable es una caja con nombre que guarda un dato. Un arreglo es una fila de cajas numeradas: historial[1], historial[2]…' },
+  { id: 4, n: 'Decidir y repetir', d: 'Los programas deciden (Si, Segun) y repiten (Mientras, Repetir, Para). Con eso un cajero valida tu NIP y te deja hacer muchas operaciones.' },
+  { id: 5, n: 'De lo general a lo particular', d: 'Organiza en niveles: tema central → ideas principales → detalles. Sirve para mapas mentales, infografías, títulos de un documento y para dividir un programa en subprocesos.' },
+  { id: 6, n: 'Piensa antes de hacer clic', d: 'Antes de abrir, descargar o compartir algo, detente: ¿de dónde viene?, ¿es seguro?, ¿a quién afecta? Así te proteges a ti y a los demás.' },
+  { id: 7, n: 'La información tiene dueño y origen', d: 'Todo texto, imagen o dato viene de alguien. Verifica de dónde salió, respeta a su autor y cítalo.' },
+  { id: 8, n: 'El error es una pista', d: 'Equivocarse es parte de aprender. Un mensaje de error te dice dónde buscar. Probar, revisar y corregir es lo que hacen los programadores todos los días.' }
+];
+
+const IVA_START = `Algoritmo CalcularIVA
+	// 1. Definir las cajas (variables)
+	Definir nombre Como Cadena
+	Definir precio Como Real
+
+	// 2. Entrada: pedir los datos
+	Escribir "¿Cómo se llama el producto?"
+	Leer nombre
+
+	// 3. Termina tú: pide el precio, calcula el IVA y el total
+
+FinAlgoritmo
+`;
+
+const ATM_START = `// ESQUELETO DEL CAJERO: completa cada parte marcada con PENDIENTE
+
+Funcion valido <- RetiroValido(monto, saldo)
+	// PENDIENTE: valido debe ser VERDADERO solo si
+	// monto > 0, monto MOD 100 = 0 y monto <= saldo
+	valido <- Falso
+FinFuncion
+
+Algoritmo Cajero
+	Definir nip, intento, opcion Como Entero
+	Definir saldo, monto Como Real
+	Dimension historial[5]
+	nip <- 1234
+	saldo <- 2000
+	intento <- 0
+
+	// --- Inicio de sesión: máximo 3 intentos ---
+	// PENDIENTE: usa Repetir ... Hasta Que para pedir el NIP
+
+	// --- Menú cíclico ---
+	// PENDIENTE: Repetir, mostrar opciones, Leer opcion y usar Segun
+
+FinAlgoritmo
+`;
+
+const MISIONES = [
+  {
+    id: 'base', n: 0, t: 'Conoce tu equipo', color: '#14a46b',
+    sub: 'Teclado, dispositivos y archivos: la base de todo lo demás.',
+    tarea: 'Misión de preparación. No es una tarea de clase: te da lo que necesitas para todas las demás.',
+    niveles: [
+      { id: 'b1', t: 'El taller del teclado', tipo: 'teclea', idea: 8,
+        bit: 'En programación usamos símbolos que casi no se usan al escribir mensajes. Escribe exactamente lo que ves. Si te equivocas, no pasa nada: <b>el error es una pista</b>.',
+        tips: [['<-', 'Menor que <code>&lt;</code> (junto a la Z o con Shift + coma) y luego el guion <code>-</code>. Juntos forman una flecha: "guarda aquí".'], ['"Hola"', 'Las comillas <code>"</code> están en Shift + 2. Encierran un texto.'], ['precio * 0.16', 'El asterisco <code>*</code> es multiplicar. Está en el teclado numérico o con Shift + la tecla de +. El decimal se escribe con punto.'], ['total <- precio + iva', 'Deja un espacio entre palabras y símbolos: es más fácil de leer.'], ['Si monto > 0 Entonces', 'Mayor que <code>&gt;</code> es Shift + la tecla de &lt;.'], ['historial[1]', 'Los corchetes <code>[ ]</code> suelen estar junto a la P o con AltGr. Sirven para las casillas de un arreglo.'], ['monto MOD 100 = 0', 'MOD es el residuo de una división. 250 MOD 100 = 50.'], ['Escribir "Total: $", total', 'La coma separa lo que quieres mostrar.']] },
+      { id: 'b2', t: 'Entrada, proceso y salida', tipo: 'clasifica', idea: 2,
+        bit: 'Una computadora funciona como una cocina: entran ingredientes, se cocinan y sale un platillo. Toca un dispositivo y luego la caja donde va.',
+        bins: ['Entrada', 'Proceso', 'Salida', 'Almacenamiento'],
+        items: [['Teclado', 0], ['Mouse', 0], ['Micrófono', 0], ['Cámara web', 0], ['Procesador (CPU)', 1], ['Memoria RAM', 1], ['Monitor', 2], ['Bocinas', 2], ['Impresora', 2], ['Memoria USB', 3], ['Disco duro', 3], ['Nube (Google Drive)', 3]],
+        cierre: 'Esta idea, <b>Entrada → Proceso → Salida</b>, va a aparecer en TODAS las misiones. Búscala.' },
+      { id: 'b3', t: 'Archivos: nombre, punto y extensión', tipo: 'quiz', idea: 7,
+        bit: 'Cada archivo tiene un nombre y una <b>extensión</b> (las letras después del punto). La extensión dice qué tipo de archivo es y con qué programa se abre.',
+        qs: [
+          ['¿Qué tipo de archivo es <code>CalculoIVA.psc</code>?', ['Un programa de PSeInt', 'Una foto', 'Un PDF', 'Una canción'], 0, 'Los archivos .psc se abren con PSeInt.'],
+          ['Tu maestro pide la infografía "en formato PDF". ¿Cuál archivo entregas?', ['infografia.png', 'Infografia_CiudadaniaDigital.pdf', 'infografia.docx', 'infografia.psc'], 1, 'Termina en .pdf. Desde Canva o Google Docs se descarga en PDF.'],
+          ['¿Cuál es el mejor nombre para tu tarea?', ['tarea final final2 (1).docx', 'asdfgh.docx', 'Espinosa_MapaMental_Malware.png', 'nuevo.docx'], 2, 'Un buen nombre dice quién eres y qué es. Evita "final final2".'],
+          ['¿Qué hace <b>Ctrl + Z</b>?', ['Guarda', 'Deshace lo último que hiciste', 'Copia', 'Cierra todo'], 1, 'Ctrl+Z es tu botón de "regresar el tiempo". Úsalo sin miedo.'],
+          ['¿Y <b>Ctrl + S</b>?', ['Guarda el archivo', 'Busca', 'Selecciona todo', 'Imprime'], 0, 'Guarda seguido. Ctrl+S (Save = guardar).'],
+          ['¿Cuál combinación copia y cuál pega?', ['Ctrl+C copia, Ctrl+V pega', 'Ctrl+V copia, Ctrl+C pega', 'Ctrl+P copia, Ctrl+G pega', 'Ctrl+X copia, Ctrl+Z pega'], 0, 'C de Copiar, y la V está justo al lado.'],
+          ['Un archivo .png o .jpg es…', ['Una imagen', 'Un programa', 'Un video', 'Una hoja de cálculo'], 0, 'Tu mapa mental lo puedes entregar como imagen .png o como PDF.']
+        ] },
+      { id: 'b4', t: 'Guardar y entregar una tarea', tipo: 'orden', idea: 1,
+        bit: 'Subir un archivo también es un algoritmo: pasos en orden. Acomoda los pasos con las flechas.',
+        items: ['Terminar el trabajo y revisarlo', 'Ir a Archivo → Descargar (o Guardar como) y elegir el formato que piden', 'Ponerle un nombre claro al archivo', 'Fijarte en qué carpeta se guardó (normalmente Descargas)', 'Abrir la tarea en la plataforma de la escuela', 'Dar clic en Agregar o Subir archivo y elegirlo', 'Revisar que se vea bien y dar clic en Entregar'] }
+    ]
+  },
+  {
+    id: 'iva', n: 1, t: 'Calculadora de IVA', color: '#2b6cff',
+    sub: 'Tu primer programa en PSeInt: datos, operaciones y resultados.',
+    tarea: '<b>Tarea:</b> algoritmo en PSeInt que calcule el IVA de un producto e imprima nombre, precio, IVA y precio de venta. <b>Documento:</b> 1 Objetivo · 2 Análisis · 3 Pseudocódigo · 4 Diagrama de flujo · 5 Prueba de escritorio.',
+    niveles: [
+      { id: 'i1', t: '¿Qué es un algoritmo?', tipo: 'orden', idea: 1,
+        bit: 'Un algoritmo es una receta. Imagina que cobras un producto en una tienda. Ordena los pasos; si el orden está mal, el ticket sale mal.',
+        items: ['Preguntar el nombre del producto', 'Preguntar su precio', 'Calcular el IVA: precio × 0.16', 'Sumar precio + IVA para obtener el total', 'Mostrar nombre, precio, IVA y total'],
+        cierre: '¡Eso que acomodaste YA es tu algoritmo! Solo falta escribirlo en el idioma de PSeInt.' },
+      { id: 'i2', t: 'Separa los datos', tipo: 'clasifica', idea: 2,
+        bit: 'En la sección <b>Análisis del problema</b> de tu documento debes decir qué entra, qué se calcula y qué sale. Practícalo aquí.',
+        bins: ['Entrada (lo que pido)', 'Proceso (lo que calculo)', 'Salida (lo que muestro)'],
+        items: [['Nombre del producto', 0], ['Precio del producto', 0], ['IVA = precio × 0.16', 1], ['Total = precio + IVA', 1], ['Mostrar el nombre', 2], ['Mostrar el IVA', 2], ['Mostrar el precio de venta', 2]] },
+      { id: 'i3', t: 'Entrena el 16 %', tipo: 'iva', idea: 2,
+        bit: 'En México el IVA general es del <b>16 %</b>. 16 % significa 16 de cada 100, o sea <b>0.16</b>. Para sacar el IVA multiplicas el precio por 0.16. Usa la calculadora de tu compu si la necesitas.' },
+      { id: 'i4', t: 'Arma el programa con bloques', tipo: 'bloques', idea: 3,
+        bit: 'Antes de escribir código, armémoslo con bloques, como en Scratch. Cada <b>variable</b> es una caja con nombre: <code>precio</code> guarda el precio, <code>iva</code> guarda el IVA. Agrega bloques, cambia sus valores y mira cómo se convierten en PSeInt.' },
+      { id: 'i5', t: 'Laboratorio PSeInt', tipo: 'lab', idea: 8, start: IVA_START, retos: 'iva',
+        bit: 'Aquí escribes tu código, lo ejecutas y ves cómo se comporta. Usa <b>Paso a paso</b> para ver cómo se llenan las cajas. Si sale un error, léelo: te dice la línea. También puedes <b>cargar tu archivo .psc</b> o pegar el código que hiciste en PSeInt.' },
+      { id: 'i6', t: 'Diagrama de flujo', tipo: 'quiz', idea: 1,
+        bit: 'El diagrama de flujo es el mismo algoritmo, pero dibujado. Cada figura tiene un significado. En el laboratorio, la pestaña <b>Diagrama</b> dibuja el de tu código para que lo compares con el tuyo.',
+        figs: true,
+        qs: [
+          ['¿Qué figura marca el <b>Inicio</b> y el <b>Fin</b>?', ['Óvalo (terminal)', 'Rombo', 'Rectángulo', 'Paralelogramo'], 0, 'El óvalo abre y cierra el diagrama.'],
+          ['¿Qué figura usas para <code>Leer precio</code>?', ['Rectángulo', 'Paralelogramo (entrada/salida)', 'Rombo', 'Círculo'], 1, 'Leer y Escribir son entrada/salida: paralelogramo.'],
+          ['¿Y para <code>iva &lt;- precio * 0.16</code>?', ['Rombo', 'Paralelogramo', 'Rectángulo (proceso)', 'Óvalo'], 2, 'Un cálculo es un proceso: rectángulo.'],
+          ['¿Qué figura representa una pregunta como <code>¿monto &gt; 0?</code>', ['Rombo (decisión)', 'Óvalo', 'Rectángulo', 'Paralelogramo'], 0, 'El rombo tiene dos salidas: Sí y No.'],
+          ['¿Qué indican las flechas?', ['Decoración', 'El orden en que se ejecutan los pasos', 'Que hay un error', 'La velocidad'], 1, 'Las flechas son el camino que sigue el programa.']
+        ] },
+      { id: 'i7', t: 'Prueba de escritorio', tipo: 'trace', idea: 8,
+        bit: 'Una <b>prueba de escritorio</b> es "ser la computadora" en papel: ejecutas el algoritmo a mano, línea por línea, y anotas qué valor tiene cada variable. Llena la tabla para un cuaderno de $45.50.' },
+      { id: 'i8', t: 'Arma tu entregable', tipo: 'orden', idea: 5,
+        bit: 'Tu documento debe llevar las secciones <b>rigurosamente en este orden</b>. Acomódalas. Luego revisa la lista de abajo antes de entregar.',
+        items: ['1. Objetivo del programa: qué hace y para qué', '2. Análisis del problema: entradas, proceso y salidas', '3. Algoritmo: tu pseudocódigo de PSeInt (copiado)', '4. Diagrama de flujo: con óvalos, paralelogramos y rectángulos', '5. Prueba de escritorio: tabla con al menos un ejemplo'],
+        check: ['Mi programa corre en PSeInt sin errores', 'Muestra nombre, precio, IVA y precio de venta', 'Mi análisis dice entradas, proceso y salidas', 'Mi diagrama empieza y termina con un óvalo', 'Mi prueba de escritorio tiene números reales que comprobé', 'Guardé el documento con un nombre claro'] }
+    ]
+  },
+  {
+    id: 'atm', n: 2, t: 'Cajero automático', color: '#7a4cff',
+    sub: 'Decidir, repetir, arreglos y funciones en un programa real.',
+    tarea: '<b>Tarea:</b> cajero en PSeInt con NIP (3 intentos), menú cíclico, saldo, depósito, retiro (3 validaciones), cambio de NIP e historial. Usa Si, Segun, Repetir, Mientras, arreglos y funciones. Mismo documento de 5 secciones.',
+    niveles: [
+      { id: 'a1', t: 'Juega con el cajero', tipo: 'atm', idea: 4,
+        bit: 'Antes de programarlo, úsalo. Este cajero cumple todos los requisitos de tu tarea. Mientras lo usas, mira qué <b>estructura</b> se enciende abajo: así sabrás cuál usar en cada parte. El NIP es <b>1234</b>.' },
+      { id: 'a2', t: '¿Qué estructura uso?', tipo: 'quiz', idea: 4,
+        bit: 'Cada estructura tiene su trabajo. <b>Si</b> elige entre dos caminos. <b>Segun</b> elige entre muchas opciones. <b>Mientras</b> repite mientras algo sea cierto (revisa antes). <b>Repetir…Hasta Que</b> repite y revisa al final (se ejecuta al menos una vez).',
+        qs: [
+          ['El menú con opciones 1, 2, 3, 4, 5, 6…', ['Segun', 'Para', 'Leer', 'Dimension'], 0, 'Segun opcion Hacer … 1: … 2: … es perfecto para menús.'],
+          ['Pedir el NIP hasta acertar o llegar a 3 intentos', ['Si', 'Repetir … Hasta Que', 'Escribir', 'Segun'], 1, 'Siempre pides el NIP al menos una vez: Repetir es ideal.'],
+          ['Revisar si el monto es mayor que el saldo', ['Para', 'Si … Entonces … SiNo', 'Dimension', 'Leer'], 1, 'Es una decisión de dos caminos.'],
+          ['Guardar los últimos 5 movimientos', ['Una variable normal', 'Un arreglo: Dimension historial[5]', 'Un Segun', 'Una constante'], 1, 'Un arreglo es una fila de cajas.'],
+          ['Revisar "monto > 0, múltiplo de 100 y no mayor al saldo" en un solo lugar reutilizable', ['Una Funcion', 'Un comentario', 'Escribir', 'Borrar Pantalla'], 0, 'Una función recibe datos, hace el trabajo y regresa una respuesta.'],
+          ['El menú debe repetirse hasta que el usuario elija Salir', ['Si', 'Repetir … Hasta Que opcion = 6 (o Mientras opcion <> 6)', 'Leer', 'Dimension'], 1, 'Es un ciclo que termina cuando eligen la opción de salir.']
+        ] },
+      { id: 'a3', t: 'MOD: el truco de los billetes', tipo: 'quiz', idea: 3,
+        bit: '<code>MOD</code> da el <b>residuo</b> de una división. 350 ÷ 100 = 3 y sobran 50, así que <code>350 MOD 100 = 50</code>. Si el residuo es 0, el número es múltiplo de 100: el cajero sí puede darlo en billetes.',
+        qs: [
+          ['¿Cuánto es <code>500 MOD 100</code>?', ['5', '0', '100', '50'], 1, '500 ÷ 100 = 5 exacto, sobra 0.'],
+          ['¿Cuánto es <code>250 MOD 100</code>?', ['2', '0', '50', '25'], 2, '250 = 2 × 100 + 50.'],
+          ['¿Cuál monto SÍ es válido para retirar? (saldo $2000)', ['$150', '$-200', '$700', '$2500'], 2, '700 > 0, 700 MOD 100 = 0 y 700 ≤ 2000.'],
+          ['¿Qué condición revisa que sea múltiplo de 100?', ['monto / 100 = 0', 'monto MOD 100 = 0', 'monto > 100', 'monto = 100'], 1, 'Residuo cero = múltiplo.'],
+          ['¿Qué une tres condiciones que se deben cumplir TODAS?', ['O', 'Y', 'NO', 'MOD'], 1, 'monto > 0 Y monto MOD 100 = 0 Y monto <= saldo.']
+        ] },
+      { id: 'a4', t: '¿Cuántas vueltas da?', tipo: 'quiz', idea: 8,
+        bit: 'Predecir lo que hará un ciclo es la mejor práctica para no perderte. Lee el código y responde. Después puedes copiarlo al laboratorio y comprobarlo.',
+        qs: [
+          ['<pre>i <- 1\nMientras i <= 3 Hacer\n   Escribir "Hola"\n   i <- i + 1\nFinMientras</pre>¿Cuántas veces dice "Hola"?', ['2', '3', '4', 'Infinitas'], 1, 'i vale 1, 2 y 3. Cuando vale 4 ya no entra.'],
+          ['<pre>i <- 1\nMientras i <= 3 Hacer\n   Escribir "Hola"\nFinMientras</pre>¿Qué pasa?', ['Dice Hola 3 veces', 'Nunca termina: i nunca cambia', 'Error de sintaxis', 'No dice nada'], 1, 'Si la condición nunca cambia, el ciclo es infinito. ¡Error clásico!'],
+          ['<pre>intento <- 0\nRepetir\n   Leer nip\n   intento <- intento + 1\nHasta Que nip = 1234 O intento = 3</pre>Si escribo 1111, 2222, 3333, ¿cuántas veces pide el NIP?', ['1', '2', '3', '4'], 2, 'Al tercer intento, intento = 3 y se detiene.'],
+          ['<pre>Para i <- 1 Hasta 5 Hacer\n   historial[i] <- 0\nFinPara</pre>¿Qué hace?', ['Pone 0 en las 5 casillas del arreglo', 'Borra el programa', 'Escribe 5', 'Solo llena la casilla 5'], 0, 'Para recorre i = 1, 2, 3, 4, 5.'],
+          ['<pre>Repetir\n   Leer x\nHasta Que x > 0</pre>Si escribo -5, 0, 8: ¿cuántas lecturas hace?', ['1', '2', '3', 'Ninguna'], 2, 'Repite hasta que x sea positivo: -5 no, 0 no, 8 sí.']
+        ] },
+      { id: 'a5', t: 'Arreglos: el historial', tipo: 'arreglo', idea: 3,
+        bit: 'El historial guarda los <b>últimos 5</b> movimientos en <code>historial[1]</code> … <code>historial[5]</code>. Cuando ya está lleno y llega uno nuevo, todos se recorren una casilla y el más viejo se va. Haz movimientos y observa.' },
+      { id: 'a6', t: 'Laboratorio del cajero', tipo: 'lab', idea: 8, start: ATM_START, retos: 'atm',
+        bit: 'Ve por partes: primero el NIP, luego el menú, luego cada opción. Completa los retos de uno en uno; cada uno revisa una pieza de tu tarea. Truco: si una parte se complica, hazla en un programa aparte y luego júntala.' },
+      { id: 'a7', t: 'Casos de prueba', tipo: 'check', idea: 8,
+        bit: 'Un buen programador intenta "romper" su propio programa. Prueba cada caso en tu cajero de PSeInt y márcalo cuando funcione. Estos casos también sirven para tu <b>prueba de escritorio</b>.',
+        check: ['NIP incorrecto 3 veces → bloquea la cuenta y termina', 'NIP correcto al segundo intento → entra al menú', 'Depositar 0 o un número negativo → lo rechaza', 'Depositar 500 → el saldo sube 500', 'Retirar 250 → lo rechaza (no es múltiplo de 100)', 'Retirar más que el saldo → lo rechaza', 'Retirar 300 → el saldo baja 300', 'Cambiar NIP con el NIP anterior incorrecto → lo rechaza', 'Cambiar NIP con los dos nuevos distintos → lo rechaza', 'Hacer 6 movimientos → el historial muestra solo los últimos 5', 'Elegir Salir → el programa termina'] }
+    ]
+  },
+  {
+    id: 'mapa', n: 3, t: 'Mapa mental', color: '#ff5a3c',
+    sub: 'Ver un video, sacar las ideas y organizarlas por niveles.',
+    tarea: '<b>Tarea:</b> mapa mental completo y jerárquico del video, con tema central, conceptos, subtemas, definiciones, características, clasificaciones, procesos, causas y consecuencias, ejemplos, datos, comparaciones, ventajas y desventajas, problemas y soluciones, y conclusiones.',
+    niveles: [
+      { id: 'm1', t: '¿Qué es un mapa mental?', tipo: 'learn', idea: 5,
+        bit: 'Un mapa mental organiza ideas <b>de lo general a lo particular</b>. En el centro va el tema; alrededor, las ideas principales; y de ellas salen los detalles.',
+        cards: [['Tema central', 'Una o pocas palabras en el centro. Es de lo que trata TODO el video.'], ['Ramas principales', 'Los grandes conceptos. Suelen ser de 4 a 7.'], ['Subramas', 'Detalles de cada concepto: definiciones, ejemplos, datos.'], ['Palabras clave', 'Nada de párrafos. Escribe frases cortas: "Se copia solo por la red", no un renglón completo.'], ['Colores', 'Usa un color por tipo de idea (definiciones, ejemplos, ventajas…). Ayuda a leerlo rápido.'], ['Conectores', 'Las líneas muestran que una idea depende de otra. Puedes agregar palabras como "causa", "por ejemplo".']] },
+      { id: 'm2', t: 'Ver un video para estudiar', tipo: 'orden', idea: 1,
+        bit: 'Ver un video para estudiar es distinto a verlo por diversión. Ordena esta técnica.',
+        items: ['Ver el video completo una vez, sin escribir, para entender de qué trata', 'Escribir el tema central', 'Verlo otra vez pausando en cada cambio de tema', 'Anotar 3 a 5 palabras clave de cada parte', 'Agrupar las notas: ¿qué ideas van juntas?', 'Etiquetar cada nota: definición, ejemplo, dato, ventaja…', 'Dibujar el mapa: centro → ramas → detalles'] },
+      { id: 'm3', t: 'Etiqueta las ideas', tipo: 'clasifica', idea: 5,
+        bit: 'Tu tarea pide identificar tipos de información. Practica con el tema "Las redes sociales". Toca una frase y luego su etiqueta.',
+        bins: ['Definición', 'Ejemplo', 'Causa', 'Consecuencia', 'Ventaja', 'Desventaja', 'Dato', 'Conclusión'],
+        items: [['Plataformas digitales para compartir contenido y comunicarse', 0], ['Instagram, TikTok, WhatsApp', 1], ['Las notificaciones buscan que regreses a la app', 2], ['Uso excesivo → menos horas de sueño', 3], ['Hablar con familia que vive lejos', 4], ['Riesgo de ciberacoso', 5], ['Fueron populares desde los años 2000', 6], ['Bien usadas, conectan; mal usadas, aíslan', 7]] },
+      { id: 'm4', t: 'Niveles del mapa', tipo: 'clasifica', idea: 5,
+        bit: 'Cada idea vive en un nivel. Acomoda estas ideas del tema "La computadora".',
+        bins: ['Tema central', 'Rama principal', 'Detalle'],
+        items: [['La computadora', 0], ['Hardware', 1], ['Software', 1], ['Dispositivos de entrada', 1], ['Teclado y mouse', 2], ['Sistema operativo: Windows', 2], ['El procesador ejecuta instrucciones', 2], ['Usos', 1], ['Hacer tareas y programar', 2]] },
+      { id: 'm5', t: 'Constructor de mapas', tipo: 'mapa', idea: 5,
+        bit: 'Ahora construye el mapa del video de tu tarea. Escribe tú las ideas: yo solo te doy la estructura. Cada nodo tiene una <b>etiqueta</b> que lo pinta de un color. Al final, revisa la lista y descarga tu mapa como imagen.' }
+    ]
+  },
+  {
+    id: 'ciuda', n: 4, t: 'Ciudadanía digital', color: '#0ea5b7',
+    sub: 'Derechos, responsabilidades y cómo vivir bien en internet.',
+    tarea: '<b>Tarea:</b> infografía en PDF sobre ciudadanía digital: qué es, sus elementos y cómo aplicarla de forma responsable, segura, ética y crítica. Al final, una conclusión que responda 11 preguntas.',
+    niveles: [
+      { id: 'c1', t: 'Los 9 elementos', tipo: 'learn', idea: 6,
+        bit: 'La <b>ciudadanía digital</b> es usar la tecnología de forma responsable, segura, ética y crítica, como un buen ciudadano lo hace en su comunidad. El educador Mike Ribble la organizó en 9 elementos. Léelos: los vas a usar en tu infografía.',
+        cards: [['Acceso digital', 'Que todas las personas puedan usar internet y dispositivos. Tú eres un ejemplo de por qué importa.'], ['Comercio digital', 'Comprar y vender en línea con cuidado: tiendas confiables, nunca compartir datos de pago en sitios raros.'], ['Comunicación digital', 'Elegir el medio correcto (correo, chat, videollamada) y escribir con claridad.'], ['Alfabetización digital', 'Saber usar la tecnología y evaluar la información que encuentras.'], ['Etiqueta digital', 'Reglas de buena educación en línea: respeto, nada de insultos ni mayúsculas gritonas.'], ['Leyes digitales', 'Lo ilegal fuera de internet también lo es dentro: piratería, robo de identidad, acoso.'], ['Derechos y responsabilidades', 'Tienes derecho a la privacidad y a expresarte; y la responsabilidad de respetar a otros.'], ['Salud y bienestar digital', 'Cuidar tu cuerpo y tu mente: postura, descansos, horas de sueño, tiempo en pantalla.'], ['Seguridad digital', 'Proteger tus datos y dispositivos: contraseñas fuertes, no abrir enlaces sospechosos.']] },
+      { id: 'c2', t: 'Derecho o responsabilidad', tipo: 'clasifica', idea: 7,
+        bit: 'Tu conclusión debe explicar derechos y responsabilidades. Clasifica.',
+        bins: ['Derecho', 'Responsabilidad'],
+        items: [['Que se respete mi privacidad', 0], ['Expresar mis opiniones', 0], ['Acceder a información', 0], ['Pedir permiso antes de publicar la foto de alguien', 1], ['Citar al autor de una imagen', 1], ['Reportar el acoso cuando lo veo', 1], ['Que no usen mis datos sin permiso', 0], ['Verificar antes de compartir una noticia', 1]] },
+      { id: 'c3', t: '¿Qué harías?', tipo: 'quiz', idea: 6,
+        bit: 'Situaciones reales. Elige lo que haría un buen ciudadano digital. Cada una se conecta con una pregunta de tu conclusión.',
+        qs: [
+          ['Un compañero te pide tu contraseña "para ayudarte con una tarea".', ['Se la doy, es mi amigo', 'No la comparto; si necesita algo, lo hacemos juntos', 'Le doy una pista', 'La publico en el grupo'], 1, 'Las contraseñas son personales. <b>Protege tu información.</b>'],
+          ['Te llega un mensaje: "Ganaste un celular, da clic aquí y pon tus datos".', ['Doy clic rápido', 'Lo reenvío a todos', 'No abro el enlace y lo borro o lo reporto', 'Pongo solo mi nombre'], 2, 'Es un engaño (phishing). <b>Actúa de forma segura</b>: piensa antes de hacer clic.'],
+          ['En un chat del grupo se burlan de alguien.', ['Me río también', 'No participo, apoyo a la persona y lo reporto a un adulto', 'Comparto capturas', 'Salgo sin decir nada'], 1, '<b>Comunicarse con respeto</b> y no ser cómplice del ciberacoso.'],
+          ['Ves una noticia impactante sin autor ni fecha.', ['La comparto ya', 'Busco si medios confiables dicen lo mismo antes de creerla', 'Le creo si tiene muchos likes', 'La comento con mayúsculas'], 1, '<b>Evaluar críticamente</b>: autor, fecha, fuente y comparar.'],
+          ['Necesitas una imagen para tu infografía.', ['Tomo cualquiera de Google', 'Uso imágenes libres (Creative Commons, Pixabay, Canva) y anoto la fuente', 'Le quito la marca de agua', 'Copio la de otro compañero'], 1, '<b>Respetar los derechos de autor</b>.'],
+          ['Llevas 5 horas seguidas en el celular y ya es medianoche.', ['Una hora más', 'Lo dejo, descanso y mañana organizo mis horarios', 'Bajo el brillo y sigo', 'Me llevo el cel a la cama'], 1, '<b>Equilibrio saludable</b>: el sueño también es salud digital.'],
+          ['En un foro de un videojuego alguien pregunta algo que sabes.', ['Lo ignoro', 'Le contesto con amabilidad y comparto lo que sé', 'Me burlo', 'Le mando spam'], 1, '<b>Participar responsablemente en comunidades</b>.'],
+          ['Una app gratis pide acceso a tus contactos, fotos y ubicación para ser una linterna.', ['Acepto todo', 'Desconfío: no necesita esos permisos; no la instalo', 'Acepto y luego veo', 'Le doy solo la ubicación'], 1, '<b>Identifica riesgos</b>: los permisos de más son una señal de alerta.']
+        ] },
+      { id: 'c4', t: 'Contraseñas fuertes', tipo: 'pass', idea: 6,
+        bit: 'Inventa una contraseña de práctica (¡no escribas una real!) y mira qué tan fuerte es. Una buena contraseña es larga y mezcla tipos de caracteres. Truco: una frase como <code>MiPerro.Come3Tacos!</code>' },
+      { id: 'c5', t: 'Anatomía de una infografía', tipo: 'orden', idea: 5,
+        bit: 'Una infografía cuenta información con poco texto y muchos elementos visuales. Ordena sus partes de arriba hacia abajo.',
+        items: ['Título grande y llamativo', 'Introducción corta: ¿qué es la ciudadanía digital?', 'Los elementos, cada uno con ícono y 1 o 2 frases', 'Consejos prácticos para la vida diaria', 'Conclusión que responde las 11 preguntas', 'Fuentes consultadas'],
+        cierre: 'Consejos de diseño: máximo 3 colores, letra grande en títulos, íconos sencillos y mucho espacio en blanco. En Canva busca "infografía" para empezar con una plantilla.' },
+      { id: 'c6', t: 'Escribe tu conclusión', tipo: 'concl', idea: 7,
+        bit: 'Tu conclusión debe responder 11 preguntas. Escribe con <b>tus propias palabras</b> una o dos frases por pregunta. Yo las junto en un párrafo que puedes copiar a tu infografía.' },
+      { id: 'c7', t: 'Guardar en PDF', tipo: 'orden', idea: 1,
+        bit: 'La tarea pide PDF. Ordena los pasos para descargarla desde Canva.',
+        items: ['Revisar ortografía y que todo se lea bien', 'Clic en Compartir (arriba a la derecha)', 'Elegir Descargar', 'En Tipo de archivo elegir "PDF estándar"', 'Clic en Descargar', 'Abrir el PDF para comprobar que se ve bien', 'Subirlo a la plataforma y entregar'],
+        cierre: 'En Google Docs es: Archivo → Descargar → Documento PDF (.pdf).' }
+    ]
+  },
+  {
+    id: 'malware', n: 5, t: 'Detective de malware', color: '#e0413a',
+    sub: 'Los 11 tipos de ataque del video y un juego para ponerte a prueba.',
+    tarea: '<b>Tarea:</b> herramienta gráfica (juego) que identifique ataques informáticos y muestre al jugador su nivel de conocimiento.',
+    niveles: [
+      { id: 'x1', t: 'Fichas de los 11 ataques', tipo: 'learn', idea: 6,
+        bit: 'Estos son los tipos de malware del video, en el mismo orden. <b>Malware</b> = software malicioso. Fíjate en tres cosas de cada uno: cómo entra, qué hace y cómo protegerte.',
+        cards: 'MAL' },
+      { id: 'x2', t: 'El juego del detective', tipo: 'detect', idea: 6,
+        bit: 'Lee cada caso y decide qué ataque es. Al final verás tu nivel y en qué tipos te confundes. Este juego es un ejemplo de lo que te piden construir.' },
+      { id: 'x3', t: '¿Cómo se construye este juego?', tipo: 'plan', idea: 4,
+        bit: 'Tu tarea es crear un juego así. Puedes hacerlo en <b>Scratch</b>. Fíjate: usa las mismas ideas que el cajero: <b>variables</b> (puntos), <b>listas</b> (preguntas), <b>Si</b> (¿acertó?) y <b>repetir</b> (una pregunta tras otra).' },
+      { id: 'x4', t: 'Ordena la lógica del juego', tipo: 'orden', idea: 1,
+        bit: 'Ordena los pasos del programa de tu juego.',
+        items: ['Al presionar la bandera verde: puntos = 0', 'Mostrar instrucciones', 'Repetir por cada pregunta de la lista', 'Preguntar el caso y esperar la respuesta', 'Si la respuesta es correcta: sumar 1 a puntos y decir "¡Bien!"; si no, explicar la correcta', 'Al terminar, calcular el porcentaje', 'Si el porcentaje es alto decir "Experto"; si es medio, "Guardián"; si es bajo, "Aprendiz"'] }
+    ]
+  },
+  {
+    id: 'doc', n: 6, t: 'Investigación con fuentes', color: '#d48a00',
+    sub: 'Buscar bien, respetar autores, citar en APA y dar formato en Google Docs.',
+    tarea: '<b>Tarea:</b> documento en Google Docs sobre búsquedas estratégicas, derechos de autor digitales y citas bibliográficas. Índice automático, introducción, investigación, conclusiones y referencias APA 7. Arial/Times 12, títulos 16, subtítulos 14, interlineado 1.5, justificado, márgenes 2.54 cm.',
+    niveles: [
+      { id: 'd1', t: 'Búsqueda básica vs estratégica', tipo: 'quiz', idea: 7,
+        bit: 'Una <b>búsqueda básica</b> es escribir cualquier frase y abrir el primer resultado. Una <b>búsqueda estratégica</b> es planear: elegir palabras clave, usar operadores y evaluar las fuentes.',
+        qs: [
+          ['¿Cuál es una buena palabra clave para investigar plagio en la escuela?', ['"qué onda con el plagio y eso"', 'plagio académico consecuencias', 'tarea', 'cosas de internet'], 1, 'Palabras clave: pocas, precisas, sin relleno.'],
+          ['¿Qué hace poner un texto <b>"entre comillas"</b>?', ['Busca esas palabras exactas en ese orden', 'Busca imágenes', 'Excluye palabras', 'Busca solo en PDF'], 0, '"derechos de autor" busca la frase exacta.'],
+          ['¿Qué hace <code>site:unam.mx</code>?', ['Busca solo dentro de sitios de la UNAM', 'Bloquea la UNAM', 'Busca noticias', 'Traduce'], 0, 'site: limita la búsqueda a un sitio o dominio (.edu, .gob.mx, .unam.mx).'],
+          ['¿Qué hace el signo menos: <code>virus -biología</code>?', ['Suma resultados', 'Quita los resultados que tengan "biología"', 'Busca virus negativos', 'Nada'], 1, 'El - excluye una palabra.'],
+          ['¿Qué hace <code>filetype:pdf</code>?', ['Busca solo archivos PDF', 'Convierte a PDF', 'Busca imágenes', 'Busca videos'], 0, 'Útil para encontrar documentos académicos.'],
+          ['¿Por qué contrastar varias fuentes?', ['Para copiar de más lados', 'Para confirmar que la información es correcta y ver distintos puntos de vista', 'Porque lo dice el maestro', 'No sirve'], 1, 'Si varias fuentes confiables coinciden, la información es más segura.']
+        ] },
+      { id: 'd2', t: 'Arma tu búsqueda', tipo: 'busca', idea: 7,
+        bit: 'Construye una búsqueda estratégica con operadores. Luego ábrela en Google Académico y mira la diferencia.' },
+      { id: 'd3', t: 'Evalúa la fuente', tipo: 'quiz', idea: 7,
+        bit: 'Cinco criterios para evaluar información: <b>autoridad</b> (¿quién lo escribe?), <b>actualidad</b> (¿cuándo?), <b>relevancia</b> (¿sirve para mi tema?), <b>precisión</b> (¿tiene datos y fuentes?) y <b>propósito</b> (¿informa o quiere venderme algo?).',
+        qs: [
+          ['Un artículo sin autor, de 2009, sobre "las mejores apps de hoy".', ['Falla en actualidad y autoridad', 'Es perfecto', 'Solo falla en relevancia', 'Falla en propósito'], 0, 'No sabemos quién lo escribió y es muy viejo para hablar de "hoy".'],
+          ['Una página que explica derechos de autor y al final vende un curso de $999.', ['Su propósito puede ser vender: revísala con cuidado', 'Es la más confiable', 'Falla en actualidad', 'Es relevante y ya'], 0, 'Propósito: ¿informar o vender?'],
+          ['Un PDF de una universidad, con autora, fecha 2023 y referencias.', ['Poco confiable', 'Buena fuente: autoridad, actualidad y precisión', 'No sirve porque es PDF', 'Es publicidad'], 1, 'Sitios .edu o universidades, con autor y referencias, son buenas fuentes.'],
+          ['Un video que dice datos sin decir de dónde salen.', ['Falla en precisión', 'Es perfecto', 'Falla en relevancia', 'Nada'], 0, 'Sin fuentes no puedes verificar los datos.'],
+          ['Wikipedia…', ['Nunca sirve para nada', 'Sirve para orientarte y encontrar fuentes en sus referencias, pero cita las fuentes originales', 'Siempre se cita como fuente principal', 'Es ilegal'], 1, 'Úsala como punto de partida.']
+        ] },
+      { id: 'd4', t: 'Derechos de autor y licencias', tipo: 'learn', idea: 7,
+        bit: 'Los <b>derechos de autor</b> protegen lo que alguien crea (textos, fotos, música, videos, software). En internet aplican igual: que algo esté en línea no significa que sea libre. Las licencias <b>Creative Commons</b> dicen qué SÍ puedes hacer.',
+        cards: [['Todos los derechos reservados ©', 'Necesitas permiso del autor para usarlo, salvo excepciones como citar un fragmento con su fuente.'], ['CC BY (Atribución)', 'Puedes usarlo y modificarlo si mencionas al autor.'], ['CC BY-SA (Compartir igual)', 'Como BY, pero lo que hagas debe tener la misma licencia.'], ['CC BY-NC (No comercial)', 'Puedes usarlo, pero no para ganar dinero.'], ['CC BY-ND (Sin derivadas)', 'Puedes compartirlo, pero sin modificarlo.'], ['Dominio público / CC0', 'Libre de usar. Igual es buena práctica decir de dónde viene.'], ['Plagio académico', 'Presentar como tuyo el trabajo de otro, aunque sea un párrafo copiado sin cita. Consecuencias: anular la tarea, sanciones y perder la confianza.']] },
+      { id: 'd5', t: '¿Lo puedo usar?', tipo: 'quiz', idea: 7,
+        bit: 'Aplica lo que aprendiste.',
+        qs: [
+          ['Una foto con licencia <b>CC BY</b> para tu tarea.', ['Sí, mencionando al autor', 'No, nunca', 'Sí, sin decir nada', 'Solo si la pago'], 0, 'BY = Atribución.'],
+          ['Una canción famosa completa de fondo en tu video público.', ['Siempre se puede', 'Probablemente tiene todos los derechos reservados: necesitas permiso o música libre', 'Sí si dura menos de 1 minuto', 'Sí si le cambio el nombre'], 1, 'Mito: "si dura poco no pasa nada". Usa música libre.'],
+          ['Copias un párrafo de un artículo y lo pones entre comillas con (Autor, año).', ['Es plagio', 'Es una cita textual correcta', 'Es ilegal', 'Debes pagar'], 1, 'Citar bien no es plagio.'],
+          ['Imagen <b>CC BY-ND</b>: ¿puedes recortarla y ponerle texto encima?', ['Sí', 'No: ND significa sin obras derivadas', 'Solo en blanco y negro', 'Sí si pones tu nombre'], 1, 'ND = No Derivadas.'],
+          ['Usas un parafraseo de un libro sin citarlo.', ['Está bien porque cambiaste palabras', 'Es plagio: la idea sigue siendo del autor', 'Es una cita textual', 'Es dominio público'], 1, 'Las ideas también se citan.']
+        ] },
+      { id: 'd6', t: 'Textual o parafraseada', tipo: 'clasifica', idea: 7,
+        bit: '<b>Cita textual:</b> copias las palabras exactas, entre comillas, con autor, año y página. <b>Cita parafraseada:</b> explicas la idea con tus palabras, con autor y año. Clasifica.',
+        bins: ['Textual', 'Parafraseada', 'Mal citada (plagio)'],
+        items: [['Según López (2021), "el plagio es una falta grave" (p. 15).', 0], ['López (2021) explica que copiar sin dar crédito es una falta seria.', 1], ['El plagio es una falta grave. (copiado sin comillas ni autor)', 2], ['Las búsquedas con operadores ahorran tiempo (Martínez, 2020).', 1], ['"Las licencias abiertas facilitan compartir" (Ruiz, 2019, p. 4).', 0], ['Ideas de un artículo puestas como propias sin mencionar al autor.', 2]] },
+      { id: 'd7', t: 'Generador APA 7', tipo: 'apa', idea: 7,
+        bit: 'Llena los datos de una fuente real que usaste y mira cómo queda en APA 7.ª edición. Fíjate en el orden: <b>Autor. (Año). Título. Fuente.</b> Las cursivas importan. Las referencias van en orden alfabético y con sangría francesa.' },
+      { id: 'd8', t: 'Formato en Google Docs', tipo: 'check', idea: 5,
+        bit: 'Marca cada punto cuando lo apliques en tu documento. Abajo de cada uno te digo dónde está en el menú de Google Docs.',
+        check: ['Fuente Arial o Times New Roman 12 — barra de herramientas, selector de fuente y tamaño', 'Títulos principales con estilo <b>Título 1</b>, 16 pt, negritas — Formato → Estilos de párrafo → Título 1 → "Actualizar Título 1 para que coincida"', 'Subtítulos con <b>Título 2</b>, 14 pt, negritas (y Título 3 si hay más niveles)', 'Interlineado 1.5 — Formato → Interlineado y espaciado de párrafo → 1.5', 'Texto justificado — Formato → Alinear y aplicar sangría → Justificado (Ctrl+Shift+J)', 'Márgenes 2.54 cm — Archivo → Configuración de página → Márgenes', 'Números de página — Insertar → Números de página', 'Índice automático — al inicio: Insertar → Índice → con números de página', 'Actualicé el índice al terminar (clic en el índice → botón de actualizar)', 'Cada dato tomado de una fuente tiene su cita (Autor, año)', 'Referencias en APA 7, en orden alfabético, con sangría francesa — Formato → Alinear y aplicar sangría → Opciones de sangría → Francesa'] }
+    ]
+  }
+];
+
+const MALWARE = [
+  { n: 'Virus', entra: 'Se pega a un archivo que tú ejecutas, como un juego "gratis" .exe descargado de un sitio raro.', hace: 'Se activa al abrir el archivo (a veces espera una fecha) y daña o borra archivos.', prot: 'Descarga solo de sitios oficiales; usa antivirus.' },
+  { n: 'Gusano (worm)', entra: 'Por la red, aprovechando fallas de seguridad. No necesita que hagas clic.', hace: 'Se copia solo de computadora en computadora y satura redes.', prot: 'Actualiza el sistema operativo; usa firewall.' },
+  { n: 'Troyano', entra: 'Disfrazado de algo bueno o atractivo: una app, un archivo, un mensaje tentador.', hace: 'Por dentro abre la puerta para que entren otros ataques.', prot: 'Desconfía de lo que parece demasiado bueno; no instales apps de origen dudoso.' },
+  { n: 'RAT (troyano de acceso remoto)', entra: 'Como un troyano, escondido en un archivo.', hace: 'Da al atacante control a distancia: puede ver tu pantalla, archivos y hasta tu cámara.', prot: 'Tapa la cámara cuando no la uses; antivirus; no abras adjuntos desconocidos.' },
+  { n: 'Ransomware', entra: 'Por correos, descargas o fallas de seguridad.', hace: 'Cifra (bloquea) tus archivos y pide un rescate, muchas veces en criptomonedas, con cuenta regresiva.', prot: 'Copias de seguridad; no pagar; actualizar.' },
+  { n: 'Spyware y keylogger', entra: 'Escondido en programas o extensiones gratuitas.', hace: 'Espía lo que haces; el keylogger registra cada tecla que presionas, incluidas tus contraseñas.', prot: 'Verificación en dos pasos; no instales extensiones desconocidas.' },
+  { n: 'Cryptojacker', entra: 'En páginas web o programas infectados.', hace: 'Usa tu computadora a escondidas para minar criptomonedas: se pone lenta y se calienta.', prot: 'Revisa el uso del procesador; bloqueador de scripts; antivirus.' },
+  { n: 'Adware y malvertising', entra: 'Programas gratuitos que instalan "extras" o anuncios infectados en páginas.', hace: 'Llena de anuncios, cambia tu navegador o te lleva a sitios peligrosos.', prot: 'Lee al instalar y desmarca extras; no des clic en anuncios de "ganaste".' },
+  { n: 'Rootkit y backdoor', entra: 'Instalado por otro malware o por un atacante.', hace: 'El rootkit se esconde muy dentro del sistema; el backdoor es una "puerta trasera" secreta para entrar cuando quiera.', prot: 'Antivirus profundo; en casos graves, reinstalar el sistema.' },
+  { n: 'Botnet', entra: 'Infecta muchos equipos, incluso routers con contraseñas de fábrica.', hace: 'Convierte los equipos en "zombis" controlados por un atacante para atacar sitios o enviar spam.', prot: 'Cambia contraseñas de fábrica del router; actualiza.' },
+  { n: 'Malware sin archivos (fileless)', entra: 'Usa herramientas que ya trae el sistema (como PowerShell).', hace: 'Vive en la memoria y no deja archivos, por eso es difícil de detectar.', prot: 'Mantener todo actualizado y antivirus con protección de comportamiento.' }
+];
+
+const CASOS = [
+  ['Descargaste "Minecraft_Gratis_Full.exe" de una página rara. Al abrirlo no pasó nada, pero desde entonces tus fotos aparecen dañadas.', 0, [0, 7, 9]],
+  ['Todas tus carpetas aparecen con un candado y un mensaje: "Paga 0.05 bitcoin en 48 horas o borraremos todo".', 4, [4, 0, 6]],
+  ['Tu laptop está lenta, el ventilador suena fuerte aunque no hagas nada y el procesador está al 100 %.', 6, [6, 7, 1]],
+  ['Instalaste un "acelerador de PC" gratis y ahora el navegador tiene barras raras y salen anuncios por todos lados.', 7, [7, 4, 8]],
+  ['La luz de tu cámara web se prende sola y el mouse se mueve sin que lo toques.', 3, [3, 6, 1]],
+  ['Una app de juego que parecía normal, por dentro, abrió una puerta para que entraran otros programas maliciosos.', 2, [2, 1, 9]],
+  ['Sin que nadie hiciera clic, un programa se copió solo a todas las computadoras del laboratorio por la red.', 1, [1, 0, 3]],
+  ['Alguien entró a tu cuenta: un programa había grabado cada tecla que escribiste, incluida tu contraseña.', 5, [5, 7, 10]],
+  ['El router de una casa con la contraseña de fábrica fue usado junto con miles de equipos para tumbar una página web.', 9, [9, 1, 4]],
+  ['El antivirus no encuentra ningún archivo malicioso, pero algo raro corre en la memoria usando PowerShell.', 10, [10, 8, 0]],
+  ['Un atacante instaló un programa que se esconde dentro del sistema operativo y le deja una puerta secreta para volver.', 8, [8, 2, 6]],
+  ['Un anuncio en una página de películas te llevó a otra página que instaló algo sin permiso.', 7, [7, 0, 9]],
+  ['Un mensaje dice "Mira las fotos de la fiesta" con un archivo adjunto. Al abrirlo, el atacante puede ver tu pantalla.', 3, [3, 5, 7]],
+  ['Un programa se activó solo el 26 de diciembre y empezó a borrar documentos del archivo que abriste semanas antes.', 0, [0, 4, 10]]
+];
+
+const MM_TAGS = [
+  ['Tema central', '#13203f'], ['Concepto principal', '#2b6cff'], ['Subtema', '#5b8cff'], ['Definición', '#7a4cff'], ['Característica', '#0ea5b7'],
+  ['Elemento / componente', '#14a46b'], ['Clasificación', '#3f9e2f'], ['Proceso / etapa', '#d48a00'], ['Causa', '#e86a00'], ['Consecuencia', '#e0413a'],
+  ['Relación', '#a3509b'], ['Ejemplo', '#ff5a8a'], ['Dato importante', '#8a6d00'], ['Comparación', '#5a6a8a'], ['Ventaja', '#11885a'],
+  ['Desventaja', '#b03030'], ['Problema', '#c2410c'], ['Solución', '#0f766e'], ['Conclusión', '#13203f']
+];
+
+const CONCL_Q = ['¿Qué es la ciudadanía digital?', '¿Cuáles son sus principales elementos?', '¿Cuáles son los derechos y responsabilidades de los usuarios?', '¿Cómo proteger la información personal?', '¿Cómo actuar de manera segura en internet?', '¿Cómo comunicarse respetuosamente?', '¿Cómo identificar y enfrentar riesgos digitales?', '¿Cómo evaluar críticamente la información?', '¿Cómo respetar los derechos de autor?', '¿Cómo participar responsablemente en comunidades digitales?', '¿Cómo mantener un equilibrio saludable en el uso de la tecnología?'];
+
+{
+/* ===== Estado ===== */
+const KEY = 'rutaTech_v1';
+let S = { done: {}, xp: 0, code: {}, retos: {}, checks: {}, map: null, concl: {}, refs: [], atmUsed: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const app = $('#app');
+const RANKS = [[0, 'Explorador'], [250, 'Aprendiz'], [700, 'Programador junior'], [1300, 'Guardián digital'], [2000, 'Maestro tech']];
+const LEVELS = MISIONES.flatMap(m => m.niveles.map(l => ({ ...l, m })));
+const BIT = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="16" width="44" height="36" rx="12" fill="#2b6cff"/><rect x="17" y="24" width="30" height="16" rx="7" fill="#13203f"/><circle cx="26" cy="32" r="4" fill="#ffc928"/><circle cx="38" cy="32" r="4" fill="#ffc928"/><path d="M26 45q6 4 12 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 16V8" stroke="#2b6cff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="7" r="4.5" fill="#ff5a3c"/></svg>`;
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
+function hud() {
+  let r = RANKS[0], nx = RANKS[1]; RANKS.forEach((k, i) => { if (S.xp >= k[0]) { r = k; nx = RANKS[i + 1]; } });
+  $('#rank').textContent = r[1]; $('#xptxt').textContent = S.xp + ' XP';
+  $('#xpbar').style.width = nx ? Math.round((S.xp - r[0]) / (nx[0] - r[0]) * 100) + '%' : '100%';
+}
+function addXp(n, msg) { S.xp += n; save(); hud(); if (msg) toast(msg + '  +' + n + ' XP'); }
+function complete(l) {
+  if (S.done[l.id]) return;
+  S.done[l.id] = true; addXp(50, '¡Nivel completado!');
+  const idea = IDEAS.find(i => i.id === l.idea);
+  const box = $('#after'); if (box) box.innerHTML = `<div class="fb ok">¡Nivel completado! Ganaste la idea clave <b>${esc(idea.n)}</b> (o la reforzaste). ${nextBtn(l)}</div>`;
+  const dot = $(`.lv[data-id="${l.id}"]`); if (dot) dot.classList.add('done');
+  const m = l.m; if (m.niveles.every(x => S.done[x.id])) setTimeout(() => toast('¡Misión "' + m.t + '" completa!'), 2700);
+}
+function nextBtn(l) { const i = LEVELS.findIndex(x => x.id === l.id); const n = LEVELS[i + 1]; return n ? ` <a class="btn" style="display:inline-block;text-decoration:none;margin-top:8px" href="#${n.m.id}-${n.id}">Siguiente: ${esc(n.t)} →</a>` : ''; }
+
+/* ===== Mochila de ideas ===== */
+$('#bag').onclick = () => {
+  const html = IDEAS.map(i => {
+    const used = LEVELS.filter(l => l.idea === i.id && S.done[l.id]);
+    const all = LEVELS.filter(l => l.idea === i.id);
+    return `<div class="ik ${used.length ? 'got' : 'lock'}"><h4>${i.id}. ${esc(i.n)}</h4><p>${esc(i.d)}</p><small>${used.length ? 'La usaste en: ' + used.map(l => esc(l.t)).join(', ') : 'Aparece en ' + all.length + ' niveles. Aún no la desbloqueas.'}</small></div>`;
+  }).join('');
+  $('#dlgc').innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Mochila de ideas</h2><button class="btn alt" id="dclose">Cerrar</button></div><p>Estas 8 ideas se repiten en todas las misiones. Si entiendes estas, entiendes la materia.</p><div class="ideas">${html}</div><p class="foot">¿Quieres empezar de cero? <button class="btn alt" id="reset">Borrar mi progreso</button></p>`;
+  $('#dlg').showModal(); $('#dclose').onclick = () => $('#dlg').close();
+  $('#reset').onclick = () => { if ($('#reset').dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = ''; location.reload(); } else { $('#reset').dataset.sure = 1; $('#reset').textContent = 'Toca otra vez para confirmar'; } };
+};
+$('#home').onclick = () => { location.hash = ''; };
+
+/* ===== Inicio ===== */
+function home() {
+  const pts = [[80, 350], [215, 285], [120, 175], [255, 85], [420, 120], [365, 265], [545, 330]];
+  let d = `M${pts[0][0]},${pts[0][1]}`; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; d += ` C${x0 + (x1 - x0) * .5},${y0} ${x0 + (x1 - x0) * .5},${y1} ${x1},${y1}`; }
+  const stops = MISIONES.map((m, i) => {
+    const [x, y] = pts[i]; const tot = m.niveles.length, dn = m.niveles.filter(l => S.done[l.id]).length; const c = 2 * Math.PI * 34;
+    return `<g class="stop" tabindex="0" role="link" aria-label="Misión ${m.n}: ${esc(m.t)}" data-m="${m.id}"><circle r="40" cx="${x}" cy="${y}" fill="var(--panel)"/><circle class="ring" r="34" cx="${x}" cy="${y}" fill="none" stroke="var(--sky2)" stroke-width="7"/><circle r="34" cx="${x}" cy="${y}" fill="none" stroke="var(--ok)" stroke-width="7" stroke-dasharray="${c * dn / tot} ${c}" transform="rotate(-90 ${x} ${y})" stroke-linecap="round"/><circle r="26" cx="${x}" cy="${y}" fill="${m.color}"/><text x="${x}" y="${y + 7}" text-anchor="middle" style="fill:#fff;font-size:22px">${m.n}</text><text x="${x}" y="${y + 60}" text-anchor="middle">${esc(m.t)}</text></g>`;
+  }).join('');
+  app.innerHTML = `<section class="hero"><div><h1>Tu ruta para dominar Tecnología</h1><p class="lead">Siete paradas, de prender la compu a programar un cajero. Cada misión es una tarea de este año explicada paso a paso, con práctica real. Ve a tu ritmo: tu avance se guarda en este navegador.</p><div class="bit">${BIT}<div class="bubble">¡Hola! Soy <b>Bit</b>. Si nunca habías usado una computadora, empieza por la <b>parada 0</b>. Te voy a dar 8 <b>ideas clave</b> que se repiten en todo: búscalas en tu mochila.</div></div><div class="row"><a class="btn" style="text-decoration:none" href="#base-b1">Empezar en la parada 0</a><button class="btn alt" onclick="document.getElementById('bag').click()">Ver las 8 ideas</button></div></div>
+  <div class="road"><svg viewBox="0 0 640 430" role="img" aria-label="Mapa de misiones"><rect width="640" height="430" fill="var(--panel)"/><path d="${d}" fill="none" stroke="var(--sky2)" stroke-width="34" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--panel)" stroke-width="3" stroke-dasharray="10 12"/><g transform="translate(560 248)"><path d="M0 0V-46" stroke="var(--ink)" stroke-width="4"/><path d="M0-46 L30-36 L0-26z" fill="var(--coral)"/></g>${stops}</svg></div></section>
+  <div class="cards">${MISIONES.map(m => { const tot = m.niveles.length, dn = m.niveles.filter(l => S.done[l.id]).length; return `<a class="card" style="text-decoration:none;color:inherit" href="#${m.id}-${m.niveles[0].id}"><span class="num" style="background:${m.color}">Parada ${m.n}</span><h3>${esc(m.t)}</h3><p>${esc(m.sub)}</p><p><b>${dn} de ${tot}</b> niveles</p><div class="prog"><i style="width:${dn / tot * 100}%"></i></div></a>`; }).join('')}</div>
+  <p class="foot">Hecho para practicar a tu ritmo. El laboratorio entiende la mayor parte de PSeInt, pero entrega siempre tu archivo probado en el PSeInt real.</p>`;
+  $$('.stop').forEach(g => { const go = () => { const m = MISIONES.find(x => x.id === g.dataset.m); location.hash = m.id + '-' + m.niveles[0].id; }; g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+}
+
+/* ===== Misión ===== */
+function mission(m, l) {
+  app.innerHTML = `<div class="mission"><aside class="side"><h3>Parada ${m.n} · ${esc(m.t)}</h3>${m.niveles.map((x, i) => `<button class="lv ${S.done[x.id] ? 'done' : ''} ${x.id === l.id ? 'on' : ''}" data-id="${x.id}"><span class="dot">${S.done[x.id] ? '✓' : i + 1}</span>${esc(x.t)}</button>`).join('')}<div class="task">${m.tarea}</div></aside>
+  <section class="stage" id="stage"></section></div>`;
+  $$('.lv').forEach(b => b.onclick = () => { location.hash = m.id + '-' + b.dataset.id; });
+  const idea = IDEAS.find(i => i.id === l.idea);
+  const st = $('#stage');
+  st.innerHTML = `<button class="idea" title="${esc(idea.d)}">Idea clave ${idea.id}: ${esc(idea.n)}</button><h2>${esc(l.t)}</h2><div class="bit">${BIT}<div class="bubble">${l.bit}</div></div><div id="eng"></div><div id="after">${S.done[l.id] ? `<div class="fb ok">Ya completaste este nivel. Puedes repetirlo cuando quieras. ${nextBtn({ ...l, m })}</div>` : ''}</div>`;
+  $('.idea', st).onclick = () => toast(idea.n + ': ' + idea.d.split('.')[0] + '.');
+  const lv = { ...l, m };
+  (ENG[l.tipo] || (() => { }))($('#eng'), lv);
+  window.scrollTo({ top: 0 });
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  const [mid, lid] = h.split('-');
+  const m = MISIONES.find(x => x.id === mid);
+  if (!m) return home();
+  const l = m.niveles.find(x => x.id === lid) || m.niveles[0];
+  mission(m, l);
+}
+window.addEventListener('hashchange', route);
+
+/* ===== Motores ===== */
+const ENG = {};
+
+ENG.teclea = (el, l) => {
+  let k = 0;
+  const draw = () => {
+    if (k >= l.tips.length) { el.innerHTML = `<div class="fb ok">¡Terminaste el taller! Ya conoces los símbolos que usa PSeInt.</div>`; complete(l); return; }
+    const [target, tip] = l.tips[k];
+    el.innerHTML = `<div class="qhead"><span>Símbolo ${k + 1} de ${l.tips.length}</span></div><p style="margin-top:14px">Escribe exactamente:</p><div class="big mono" style="font-size:clamp(22px,4vw,34px);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:var(--codeink);border-radius:14px;padding:12px 16px">${esc(target)}</div><p>${tip}</p><input class="t mono" id="tin" autocomplete="off" spellcheck="false" aria-label="Escribe aquí"><div id="tfb"></div>`;
+    const inp = $('#tin'); inp.focus();
+    inp.oninput = () => {
+      const v = inp.value;
+      if (v === target) { $('#tfb').innerHTML = '<div class="fb ok">¡Exacto!</div>'; k++; setTimeout(draw, 650); }
+      else if (!target.startsWith(v)) { let i = 0; while (v[i] === target[i]) i++; $('#tfb').innerHTML = `<div class="fb no">Revisa el carácter ${i + 1}: esperaba <code>${esc(target[i] === ' ' ? 'espacio' : target[i] ?? '(nada más)')}</code>. Usa la tecla de borrar (←) para corregir.</div>`; }
+      else $('#tfb').innerHTML = '';
+    };
+  };
+  draw();
+};
+
+ENG.clasifica = (el, l) => {
+  let pool = shuffle(l.items.map((it, i) => ({ t: it[0], b: it[1], i }))); const placed = l.bins.map(() => []); let sel = null, err = 0;
+  const draw = (msg) => {
+    el.innerHTML = `<p><b>1.</b> Toca una tarjeta. <b>2.</b> Toca la caja donde va.</p><div class="pool">${pool.map(p => `<button class="chip ${sel === p.i ? 'sel' : ''}" data-i="${p.i}">${esc(p.t)}</button>`).join('') || '<i>¡Ya no quedan tarjetas!</i>'}</div>
+    <div class="bins">${l.bins.map((b, bi) => `<button class="bin" data-b="${bi}" style="text-align:left"><h4>${esc(b)}</h4>${placed[bi].map(p => `<span class="chip ok">${esc(p.t)}</span>`).join('')}</button>`).join('')}</div><div>${msg || ''}</div>`;
+    $$('.pool .chip', el).forEach(c => c.onclick = () => { sel = +c.dataset.i; draw(); });
+    $$('.bin', el).forEach(b => b.onclick = () => {
+      if (sel === null) return draw('<div class="fb no">Primero toca una tarjeta de arriba.</div>');
+      const p = pool.find(x => x.i === sel), bi = +b.dataset.b;
+      if (p.b === bi) { placed[bi].push(p); pool = pool.filter(x => x !== p); sel = null; if (!pool.length) { draw(`<div class="fb ok">¡Todo en su lugar! Errores: ${err}. ${l.cierre || ''}</div>`); complete(l); } else draw('<div class="fb ok">¡Bien!</div>'); }
+      else { err++; draw(`<div class="fb no">"${esc(p.t)}" no va en "${esc(l.bins[bi])}". Intenta con otra caja.</div>`); }
+    });
+  };
+  draw();
+};
+
+ENG.quiz = (el, l) => {
+  let k = 0, ok = 0; const qs = shuffle(l.qs);
+  const figs = l.figs ? `<div class="row" style="gap:18px;margin-bottom:12px"><svg width="460" height="70" viewBox="0 0 460 70" style="max-width:100%"><rect x="5" y="15" width="90" height="38" rx="19" fill="#d8f5e8" stroke="#14a46b" stroke-width="2"/><text x="50" y="39" text-anchor="middle" font-size="12" fill="#13203f">Inicio / Fin</text><polygon points="125,15 215,15 200,53 110,53" fill="#fff3c6" stroke="#d49b00" stroke-width="2"/><text x="162" y="39" text-anchor="middle" font-size="12" fill="#13203f">Leer / Escribir</text><rect x="235" y="15" width="90" height="38" rx="3" fill="#dce7ff" stroke="#2b6cff" stroke-width="2"/><text x="280" y="39" text-anchor="middle" font-size="12" fill="#13203f">Proceso</text><polygon points="400,8 450,34 400,60 350,34" fill="#ffe1da" stroke="#ff5a3c" stroke-width="2"/><text x="400" y="38" text-anchor="middle" font-size="12" fill="#13203f">¿Decisión?</text></svg></div>` : '';
+  const draw = () => {
+    if (k >= qs.length) {
+      const pct = Math.round(ok / qs.length * 100);
+      el.innerHTML = `<div class="fb ${pct >= 70 ? 'ok' : 'no'}">Resultado: ${ok} de ${qs.length} (${pct} %). ${pct >= 70 ? '¡Muy bien!' : 'Necesitas 70 % para pasar. Lee las explicaciones y vuelve a intentarlo.'}</div><button class="btn alt" id="again">Intentar de nuevo</button>`;
+      $('#again').onclick = () => ENG.quiz(el, l); if (pct >= 70) complete(l); return;
+    }
+    const [q, ops, right, exp] = qs[k]; const order = shuffle(ops.map((o, i) => i));
+    el.innerHTML = `${figs}<div class="qhead"><span>Pregunta ${k + 1} de ${qs.length}</span><span>Aciertos: ${ok}</span></div><div style="margin:12px 0;font-size:18px;font-weight:700">${q.replace(/<pre>([\s\S]*?)<\/pre>/g, (_, c) => `<pre class="mono" style="background:var(--code);color:var(--codeink);padding:12px;border-radius:12px;font-size:14px;font-weight:400">${esc(c)}</pre>`)}</div>${order.map(i => `<button class="opt" data-i="${i}">${ops[i]}</button>`).join('')}<div id="qfb"></div>`;
+    $$('.opt', el).forEach(b => b.onclick = () => {
+      if (el.dataset.lock === '1') return; el.dataset.lock = '1';
+      const i = +b.dataset.i; const good = i === right; if (good) ok++;
+      $$('.opt', el).forEach(x => { if (+x.dataset.i === right) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
+      $('#qfb').innerHTML = `<div class="fb ${good ? 'ok' : 'no'}">${good ? '¡Correcto! ' : 'No exactamente. '}${exp}</div><button class="btn" id="nx">Siguiente</button>`;
+      $('#nx').onclick = () => { el.dataset.lock = '0'; k++; draw(); }; $('#nx').focus();
+    });
+  };
+  el.dataset.lock = '0'; draw();
+};
+
+ENG.orden = (el, l) => {
+  let list = shuffle(l.items.map((t, i) => ({ t, i }))); if (list.every((x, i) => x.i === i)) list.reverse();
+  let marks = null;
+  const draw = (msg = '') => {
+    el.innerHTML = `<p>Usa las flechas para subir o bajar cada paso.</p><ol class="sort">${list.map((x, p) => `<li class="${marks ? (x.i === p ? 'ok' : 'no') : ''}"><b style="width:24px">${p + 1}</b><span>${esc(x.t)}</span><button class="mini" data-u="${p}" aria-label="Subir">↑</button><button class="mini" data-d="${p}" aria-label="Bajar">↓</button></li>`).join('')}</ol><div class="row"><button class="btn" id="chk">Revisar el orden</button></div>${msg}${l.check ? checklist(l, false) : ''}`;
+    $$('[data-u]', el).forEach(b => b.onclick = () => { const p = +b.dataset.u; if (p > 0) { [list[p - 1], list[p]] = [list[p], list[p - 1]]; } marks = null; draw(); });
+    $$('[data-d]', el).forEach(b => b.onclick = () => { const p = +b.dataset.d; if (p < list.length - 1) { [list[p + 1], list[p]] = [list[p], list[p + 1]]; } marks = null; draw(); });
+    $('#chk').onclick = () => { marks = true; const good = list.filter((x, p) => x.i === p).length; if (good === list.length) { draw(`<div class="fb ok">¡Orden perfecto! ${l.cierre || ''}</div>`); complete(l); } else draw(`<div class="fb no">${good} de ${list.length} están en su lugar (en verde). Mueve los rojos.</div>`); };
+    if (l.check) bindChecklist(el, l, false);
+  };
+  draw();
+};
+
+function checklist(l, required) {
+  const st = S.checks[l.id] || {};
+  return `<h3 style="margin-top:18px">${required ? 'Lista' : 'Antes de entregar, revisa:'}</h3>${l.check.map((c, i) => `<label class="challenge ${st[i] ? 'done' : ''}" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-c="${i}" ${st[i] ? 'checked' : ''} style="width:22px;height:22px;flex:none;margin-top:2px"><span>${c}</span></label>`).join('')}`;
+}
+function bindChecklist(el, l, required) {
+  $$('[data-c]', el).forEach(cb => cb.onchange = () => {
+    S.checks[l.id] = S.checks[l.id] || {}; S.checks[l.id][cb.dataset.c] = cb.checked; save();
+    cb.closest('label').classList.toggle('done', cb.checked);
+    if (required && l.check.every((c, i) => S.checks[l.id][i])) complete(l);
+  });
+}
+ENG.check = (el, l) => { el.innerHTML = checklist(l, true); bindChecklist(el, l, true); };
+
+ENG.learn = (el, l) => {
+  const cards = l.cards === 'MAL' ? MALWARE.map((m, i) => `<div class="lcard"><span class="tag">${i + 1} de ${MALWARE.length}</span><h4>${esc(m.n)}</h4><p><b>Cómo entra:</b> ${esc(m.entra)}</p><p><b>Qué hace:</b> ${esc(m.hace)}</p><p><b>Protégete:</b> ${esc(m.prot)}</p></div>`).join('')
+    : l.cards.map(c => `<div class="lcard"><h4>${esc(c[0])}</h4><p>${esc(c[1])}</p></div>`).join('');
+  el.innerHTML = `<div class="learn">${cards}</div><div class="row" style="margin-top:16px"><button class="btn" id="read">Ya lo leí</button></div>`;
+  $('#read').onclick = () => complete(l);
+};
+
+/* ----- IVA ----- */
+ENG.iva = (el, l) => {
+  const prods = ['Cuaderno', 'Mochila', 'Audífonos', 'Calculadora', 'Tenis', 'Memoria USB', 'Lámpara', 'Mouse'];
+  let ok = 0, cur;
+  const r2 = x => Math.round(x * 100) / 100;
+  const nuevo = () => { const p = prods[Math.floor(Math.random() * prods.length)]; const pr = [50, 80, 100, 120, 250, 45.5, 99.9, 1200, 349][Math.floor(Math.random() * 9)]; cur = { p, pr, iva: r2(pr * 0.16), tot: r2(pr * 1.16) }; };
+  const draw = (msg = '') => {
+    el.innerHTML = `<div class="grid2"><div><div class="qhead"><span>Aciertos: ${ok} de 5</span></div><p style="font-size:18px;margin-top:10px">Producto: <b>${esc(cur.p)}</b><br>Precio: <b class="big" style="font-size:30px">$${cur.pr}</b></p>
+    <label class="f" for="viva">IVA (precio × 0.16)</label><input class="t" id="viva" inputmode="decimal" autocomplete="off">
+    <label class="f" for="vtot">Precio de venta (precio + IVA)</label><input class="t" id="vtot" inputmode="decimal" autocomplete="off">
+    <div class="row" style="margin-top:12px"><button class="btn" id="vchk">Revisar</button></div>${msg}</div>
+    <div><p><b>Así se ve el 16 %:</b></p><div style="display:flex;height:46px;border-radius:12px;overflow:hidden;font-weight:800;color:#fff"><div style="flex:100;background:var(--sky);display:grid;place-items:center">Precio 100 %</div><div style="flex:16;background:var(--coral);display:grid;place-items:center">16 %</div></div><p style="margin-top:12px">Precio de venta = 116 % del precio. Por eso también puedes hacer <code>precio * 1.16</code>.</p><p>En PSeInt:</p><pre class="mono" style="background:var(--code);color:var(--codeink);padding:12px;border-radius:12px;font-size:14px">iva &lt;- precio * 0.16\ntotal &lt;- precio + iva</pre></div></div>`;
+    $('#vchk').onclick = () => {
+      const a = parseFloat($('#viva').value.replace(',', '.')), b = parseFloat($('#vtot').value.replace(',', '.'));
+      const ga = Math.abs(a - cur.iva) < 0.011, gb = Math.abs(b - cur.tot) < 0.011;
+      if (ga && gb) { ok++; const m = `<div class="fb ok">¡Correcto! ${cur.pr} × 0.16 = ${cur.iva} y ${cur.pr} + ${cur.iva} = ${cur.tot}</div>`; if (ok >= 5) { el.innerHTML = m + '<div class="fb ok">¡5 de 5! Ya dominas el cálculo del IVA.</div>'; complete(l); return; } nuevo(); draw(m); }
+      else draw(`<div class="fb no">${!ga ? 'Revisa el IVA: multiplica ' + cur.pr + ' × 0.16. ' : ''}${!gb ? 'Revisa el total: suma el precio más el IVA. ' : ''}Usa punto para los decimales y redondea a 2 decimales.</div>`);
+    };
+  };
+  nuevo(); draw();
+};
+
+/* ----- Prueba de escritorio manual ----- */
+ENG.trace = (el, l) => {
+  const rows = [['Leer nombre', 'nombre', 'Cuaderno'], ['Leer precio', 'precio', '45.5'], ['iva <- precio * 0.16', 'iva', '7.28'], ['total <- precio + iva', 'total', '52.78'], ['Escribir "Precio de venta: $", total', 'pantalla', 'Precio de venta: $52.78']];
+  const cols = ['nombre', 'precio', 'iva', 'total', 'pantalla'];
+  el.innerHTML = `<p>El usuario escribe <b>Cuaderno</b> y luego <b>45.50</b>. En cada fila, escribe el valor que cambia. Las celdas vacías conservan su valor anterior.</p><div class="scroll"><table class="tbl"><thead><tr><th>Paso</th><th>Instrucción</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td><code>${esc(r[0])}</code></td>${cols.map(c => `<td>${c === r[1] ? `<input data-r="${i}" aria-label="${c} en paso ${i + 1}">` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="row" style="margin-top:12px"><button class="btn" id="tchk">Revisar</button></div><div id="tfb"></div><p class="foot">Esta tabla es exactamente lo que va en la sección 5 de tu documento. En el laboratorio, la pestaña "Prueba de escritorio" la genera con tu propio código para que compares.</p>`;
+  $('#tchk').onclick = () => {
+    let good = 0;
+    $$('[data-r]', el).forEach(inp => {
+      const want = rows[+inp.dataset.r][2]; const v = inp.value.trim();
+      const okk = isNaN(parseFloat(want)) ? v.toLowerCase().replace(/\s+/g, ' ').replace('$ ', '$') === want.toLowerCase() : Math.abs(parseFloat(v.replace(',', '.')) - parseFloat(want)) < 0.011;
+      inp.className = okk ? 'ok' : 'no'; if (okk) good++;
+    });
+    if (good === rows.length) { $('#tfb').innerHTML = '<div class="fb ok">¡Perfecto! Fuiste la computadora.</div>'; complete(l); }
+    else $('#tfb').innerHTML = `<div class="fb no">${good} de ${rows.length} correctas. Pista: 45.5 × 0.16 = 7.28.</div>`;
+  };
+};
+
+/* ----- Ejecutor interactivo (consola + cajas) ----- */
+function makeRunner(o) {
+  let g = null, io = null, mode = 'run', last = null, prevVars = {};
+  const cons = o.cons;
+  const line = (t, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; cons.appendChild(d); cons.scrollTop = cons.scrollHeight; return d; };
+  let pendingSame = false;
+  const onOut = (t, br) => { if (pendingSame && last) last.textContent += t; else last = line(t); pendingSame = !br; };
+  function vars() {
+    if (!o.vars || !io || !io.env) return; const vs = io.env.vars; const ks = Object.keys(vs);
+    o.vars.innerHTML = ks.length ? ks.map(k => { const v = vs[k].v; const txt = v === undefined ? '(vacía)' : v.arr ? v.data.map((x, i) => `[${i + 1}] ${x === undefined ? '·' : PSI.fmt(x)}`).join('  ') : PSI.fmt(v); const ch = prevVars[k] !== txt; prevVars[k] = txt; return `<div class="box ${ch ? 'flash' : ''}"><small>${esc(k)}</small><span>${esc(txt)}</span></div>`; }).join('') : '<p>Aún no hay cajas. Aparecen cuando el programa usa Definir, Leer o &lt;-.</p>';
+  }
+  function fail(e) { line((e.line ? 'Error en la línea ' + e.line + ': ' : 'Error: ') + e.message, 'er'); o.onLine && o.onLine(e.line, true); g = null; o.onEnd && o.onEnd(io, e); }
+  function pump(val) {
+    try {
+      for (;;) {
+        const r = g.next(val); val = undefined;
+        if (r.done) { line('— Fin del programa —', 'sys'); vars(); o.onLine && o.onLine(null); const done = io; g = null; o.onEnd && o.onEnd(done); return; }
+        if (r.value.type === 'step') { if (mode === 'step') { o.onLine && o.onLine(r.value.line); vars(); return; } continue; }
+        if (r.value.type === 'input') { vars(); o.onLine && o.onLine(r.value.line); ask(r.value); return; }
+      }
+    } catch (e) { fail(e); }
+  }
+  function ask(q) {
+    const f = document.createElement('form'); f.innerHTML = `<input aria-label="Escribe el valor de ${esc(q.name)}" placeholder="Escribe ${esc(q.name)} y presiona Enter" autocomplete="off"><button class="btn" style="min-height:36px;padding:4px 12px">OK</button>`;
+    cons.appendChild(f); const inp = $('input', f); inp.focus();
+    f.onsubmit = e => { e.preventDefault(); const v = inp.value; f.remove(); line('> ' + v, 'in'); pendingSame = false; pump(v); };
+  }
+  return {
+    start(m) {
+      mode = m; cons.innerHTML = ''; prevVars = {}; pendingSame = false; last = null;
+      let prog; try { prog = PSI.parse(o.src()); } catch (e) { fail(e); return; }
+      io = { out: [], trace: [], onOut, onCls: () => { cons.innerHTML = ''; } };
+      g = PSI.run(prog, io); line(m === 'step' ? '— Modo paso a paso: presiona "Siguiente paso" —' : '— Ejecutando —', 'sys'); pump();
+    },
+    step() { if (!g) this.start('step'); else if (!$('form', cons)) { mode = 'step'; pump(); } },
+    stop() { if (g) { g = null; line('— Detenido —', 'sys'); o.onLine && o.onLine(null); } },
+    running: () => !!g, io: () => io
+  };
+}
+
+/* ----- Bloques tipo Scratch ----- */
+ENG.bloques = (el, l) => {
+  const KINDS = {
+    def: { c: 'b-def', d: () => ({ v: 'precio', ty: 'Real' }) },
+    write: { c: 'b-write', d: () => ({ e: '"Escribe el precio:"' }) },
+    read: { c: 'b-read', d: () => ({ v: 'precio' }) },
+    set: { c: 'b-set', d: () => ({ v: 'iva', e: 'precio * 0.16' }) }
+  };
+  let blocks = S.code['blk'] || [];
+  const gen = () => 'Algoritmo CalcularIVA\n' + blocks.map(b => '\t' + (b.k === 'def' ? `Definir ${b.v} Como ${b.ty}` : b.k === 'write' ? `Escribir ${b.e}` : b.k === 'read' ? `Leer ${b.v}` : `${b.v} <- ${b.e}`)).join('\n') + '\nFinAlgoritmo';
+  const blk = (b, i) => {
+    const ctl = `<button class="mini" data-u="${i}" aria-label="Subir">↑</button><button class="mini" data-d="${i}" aria-label="Bajar">↓</button><button class="mini" data-x="${i}" aria-label="Quitar">✕</button>`;
+    if (b.k === 'def') return `<div class="wrow"><span class="blk b-def">Definir <input data-i="${i}" data-f="v" value="${esc(b.v)}" size="8" aria-label="nombre"> como <select data-i="${i}" data-f="ty">${['Real', 'Entero', 'Cadena'].map(t => `<option ${t === b.ty ? 'selected' : ''}>${t}</option>`).join('')}</select></span>${ctl}</div>`;
+    if (b.k === 'write') return `<div class="wrow"><span class="blk b-write">Escribir <input data-i="${i}" data-f="e" value="${esc(b.e)}" size="22" aria-label="qué escribir"></span>${ctl}</div>`;
+    if (b.k === 'read') return `<div class="wrow"><span class="blk b-read">Leer <input data-i="${i}" data-f="v" value="${esc(b.v)}" size="8" aria-label="variable"></span>${ctl}</div>`;
+    return `<div class="wrow"><span class="blk b-set">guardar en <input data-i="${i}" data-f="v" value="${esc(b.v)}" size="6" aria-label="variable"> ← <input data-i="${i}" data-f="e" value="${esc(b.e)}" size="16" aria-label="cálculo"></span>${ctl}</div>`;
+  };
+  const draw = () => {
+    S.code['blk'] = blocks; save();
+    el.innerHTML = `<div class="grid2"><div><p><b>Bloques</b> (toca para agregar):</p><div class="palette"><button class="blk b-def" data-add="def">Definir … como …</button><button class="blk b-write" data-add="write">Escribir …</button><button class="blk b-read" data-add="read">Leer …</button><button class="blk b-set" data-add="set">guardar en … ← …</button></div>
+    <p style="margin-top:14px"><b>Tu programa:</b></p><div class="ws"><span class="hat">Algoritmo CalcularIVA</span>${blocks.map(blk).join('') || '<p>Vacío. Agrega bloques. Empieza definiendo las cajas: nombre (Cadena), precio, iva y total (Real).</p>'}<div><span class="hat" style="border-radius:8px 8px 18px 18px">FinAlgoritmo</span></div></div>
+    <p class="foot">Pista: el texto va entre comillas <code>"Hola"</code>. Para mostrar texto y una variable: <code>"IVA: $", iva</code></p></div>
+    <div><p><b>Se convierte en PSeInt:</b></p><pre class="mono" style="background:var(--code);color:var(--codeink);padding:12px;border-radius:12px;font-size:13px;white-space:pre-wrap">${esc(gen())}</pre><div class="row"><button class="btn" id="brun">Ejecutar</button><button class="btn alt" id="bchk">¿Ya calcula el IVA?</button><button class="btn alt" id="blab">Llevar al laboratorio</button></div><div class="cons" id="bcons" style="margin-top:10px;min-height:140px"></div><p style="margin-top:10px"><b>Cajas en la memoria:</b></p><div class="boxes" id="bvars"></div><div id="bfb"></div></div></div>`;
+    $$('[data-add]', el).forEach(b => b.onclick = () => { blocks.push({ k: b.dataset.add, ...KINDS[b.dataset.add].d() }); draw(); });
+    $$('[data-u]', el).forEach(b => b.onclick = () => { const p = +b.dataset.u; if (p > 0) [blocks[p - 1], blocks[p]] = [blocks[p], blocks[p - 1]]; draw(); });
+    $$('[data-d]', el).forEach(b => b.onclick = () => { const p = +b.dataset.d; if (p < blocks.length - 1) [blocks[p + 1], blocks[p]] = [blocks[p], blocks[p + 1]]; draw(); });
+    $$('[data-x]', el).forEach(b => b.onclick = () => { blocks.splice(+b.dataset.x, 1); draw(); });
+    $$('[data-f]', el).forEach(i => i.onchange = () => { blocks[+i.dataset.i][i.dataset.f] = i.value; draw(); });
+    const rn = makeRunner({ src: gen, cons: $('#bcons'), vars: $('#bvars') });
+    $('#brun').onclick = () => rn.start('run');
+    $('#bchk').onclick = () => { const r = RETOS.iva[2].test(gen()); $('#bfb').innerHTML = `<div class="fb ${r.ok ? 'ok' : 'no'}">${r.msg}</div>`; if (r.ok) complete(l); };
+    $('#blab').onclick = () => { S.code['i5'] = gen(); save(); location.hash = 'iva-i5'; };
+  };
+  draw();
+};
+
+/* ----- Retos del laboratorio ----- */
+const feederIVA = (name, price) => q => { if (q.ty === 'str') return name; if (q.ty === 'num' || q.ty === 'int') return String(price); return /nom|prod|art|desc/i.test(q.name) ? name : String(price); };
+const seq = (arr, rest) => { let i = 0; return (q, n, out) => { const v = i < arr.length ? arr[i] : rest; i++; return v; }; };
+const errMsg = r => r.error ? `Tu programa tiene un error${r.error.line ? ' en la línea ' + r.error.line : ''}: ${esc(r.error.message)}` : '';
+const RETOS = {
+  iva: [
+    { t: 'Hola, PSeInt', d: 'Haz que tu programa muestre cualquier mensaje con Escribir.', test: src => { const r = PSI.runAuto(src, () => '1'); if (r.error) return { ok: false, msg: errMsg(r) }; return r.out.length ? { ok: true, msg: '¡Tu programa ya habla! Salida: "' + esc(r.out[0]) + '"' } : { ok: false, msg: 'Corrió, pero no mostró nada. Agrega una línea Escribir "Hola".' }; } },
+    { t: 'Lee y muestra', d: 'Pide el nombre de un producto con Leer y muéstralo con Escribir.', test: src => { const r = PSI.runAuto(src, feederIVA('Cuaderno', 10)); if (r.error) return { ok: false, msg: errMsg(r) }; return r.out.join(' ').includes('Cuaderno') ? { ok: true, msg: 'Probé escribiendo "Cuaderno" y tu programa lo mostró. ¡Bien!' } : { ok: false, msg: 'Escribí "Cuaderno" pero no apareció en la salida. ¿Usaste Escribir con la variable (sin comillas)?' }; } },
+    { t: 'Calculadora de IVA', d: 'Pide nombre y precio; calcula IVA (16 %) y precio de venta; muestra los cuatro datos. Define el nombre como Cadena y el precio como Real.', test: src => {
+      const cases = [['Mochila', 500, '80', '580'], ['Lápiz', 99.5, '15.92', '115.42']]; const fails = [];
+      for (const [n, p, iv, tt] of cases) { const r = PSI.runAuto(src, feederIVA(n, p)); if (r.error) return { ok: false, msg: errMsg(r) }; const o = r.out.join(' | '); const miss = [[n, 'el nombre'], [String(p), 'el precio'], [iv, 'el IVA (' + iv + ')'], [tt, 'el precio de venta (' + tt + ')']].filter(x => !o.includes(x[0])).map(x => x[1]); if (miss.length) fails.push(`Con ${n} a $${p} faltó mostrar: ${miss.join(', ')}.`); }
+      return fails.length ? { ok: false, msg: fails.join(' ') + ' Revisa que multipliques por 0.16 y que muestres cada variable.' } : { ok: true, msg: 'Probé con Mochila $500 (IVA 80, total 580) y Lápiz $99.50 (IVA 15.92, total 115.42). ¡Todo correcto!' };
+    } },
+    { t: 'Salida clara', d: 'Que cada dato tenga su etiqueta, por ejemplo: "IVA: $", iva. Al menos 4 líneas de resultado.', test: src => { const r = PSI.runAuto(src, feederIVA('Mochila', 500)); if (r.error) return { ok: false, msg: errMsg(r) }; const lines = r.out.filter(x => /\d/.test(x) || x.includes('Mochila')); const lab = lines.filter(x => /[a-záéíóú]{3,}.*[:=]/i.test(x)); return lab.length >= 4 ? { ok: true, msg: 'Tu salida se lee clarísima.' } : { ok: false, msg: 'Encontré ' + lab.length + ' líneas con etiqueta. Usa Escribir "Precio: $", precio (con dos puntos) en cada dato.' }; } }
+  ],
+  atm: [
+    { t: 'Función RetiroValido', d: 'Completa la función para que regrese VERDADERO solo si el monto es mayor a 0, múltiplo de 100 y no mayor al saldo.', test: src => {
+      let prog; try { prog = PSI.parse(src); } catch (e) { return { ok: false, msg: errMsg({ error: e }) }; }
+      const name = Object.values(prog.subs).find(s => s.ret && s.ps.length === 2); if (!name) return { ok: false, msg: 'No encontré una Funcion con 2 parámetros que regrese valor, como: Funcion valido <- RetiroValido(monto, saldo)' };
+      const cases = [[300, 2000, true], [0, 2000, false], [-100, 2000, false], [250, 2000, false], [2100, 2000, false], [2000, 2000, true]]; const bad = [];
+      for (const [m, s, w] of cases) { let v; try { v = PSI.callFn(prog, name.name, [m, s]); } catch (e) { return { ok: false, msg: errMsg({ error: e }) }; } if (v !== w) bad.push(`(${m}, ${s}) debería dar ${w ? 'VERDADERO' : 'FALSO'}`); }
+      return bad.length ? { ok: false, msg: 'Probé tu función: ' + bad.join('; ') + '.' } : { ok: true, msg: 'Probé 6 casos (300, 0, -100, 250, 2100 y 2000 con saldo 2000). ¡Tu función valida perfecto!' };
+    } },
+    { t: 'Tres intentos de NIP', d: 'El NIP correcto es 1234. Si se equivoca 3 veces, muestra un mensaje con la palabra "bloqueada" y termina. Si acierta, muestra "Bienvenido".', test: src => {
+      const a = PSI.runAuto(src, seq(['1111', '2222', '3333'], '6')); if (a.error) return { ok: false, msg: errMsg(a) };
+      if (a.reads !== 3) return { ok: false, msg: `Con 3 NIP incorrectos tu programa pidió ${a.reads} dato(s). Debe pedir exactamente 3 y terminar.` };
+      if (!/bloque/i.test(a.out.join(' '))) return { ok: false, msg: 'Después de 3 errores no vi la palabra "bloqueada". Agrega un mensaje.' };
+      const b = PSI.runAuto(src, seq(['0000', '1234'], '6')); if (b.error) return { ok: false, msg: errMsg(b) };
+      if (!/bienven|acceso|correct/i.test(b.out.join(' '))) return { ok: false, msg: 'Con NIP correcto al segundo intento no vi "Bienvenido".' };
+      return { ok: true, msg: 'Probé 3 NIP incorrectos (se bloqueó) y uno correcto al segundo intento (entró). ¡Bien!' };
+    } },
+    { t: 'Menú con Segun', d: 'Menú cíclico con: 1 Saldo, 2 Depositar, 3 Retirar, 4 Cambiar NIP, 5 Historial, 6 Salir. Usa Segun. Saldo inicial: 2000.', test: src => {
+      if (!/\bsegun\b/i.test(src.normalize('NFD').replace(/[̀-ͯ]/g, ''))) return { ok: false, msg: 'No encontré un Segun. El menú debe usar: Segun opcion Hacer' };
+      const r = PSI.runAuto(src, seq(['1234', '1', '1', '6'], null)); if (r.error) return { ok: false, msg: errMsg(r) };
+      if (r.stoppedForInput) return { ok: false, msg: 'Elegí 1, 1 y luego 6, pero el programa siguió pidiendo datos. ¿La opción 6 termina el ciclo?' };
+      if ((r.out.join(' ').match(/2000/g) || []).length < 2) return { ok: false, msg: 'Elegí la opción 1 dos veces y no vi el saldo 2000 dos veces. ¿El menú se repite?' };
+      return { ok: true, msg: 'Entré, consulté el saldo dos veces y salí con 6. ¡Tu menú cíclico funciona!' };
+    } },
+    { t: 'Depósitos y retiros', d: 'Si el monto no es válido, muestra un mensaje y regresa al menú (no lo vuelvas a pedir). Usa tu función para el retiro.', test: src => {
+      const r = PSI.runAuto(src, seq(['1234', '2', '-50', '2', '500', '3', '250', '3', '300', '3', '9000', '1', '6'], null)); if (r.error) return { ok: false, msg: errMsg(r) };
+      if (r.stoppedForInput) return { ok: false, msg: 'El programa pidió más datos de los esperados. ¿Vuelves a pedir el monto cuando no es válido? Mejor muestra un mensaje y regresa al menú.' };
+      const o = r.out.join(' | '); return o.includes('2200') ? { ok: true, msg: 'Probé: depósito -50 (rechazado), depósito 500, retiro 250 (rechazado), retiro 300 y retiro 9000 (rechazado). Saldo final 2200. ¡Exacto!' } : { ok: false, msg: 'Después de esos movimientos el saldo debería ser 2200 (2000 + 500 − 300). Revisa tus validaciones.' };
+    } },
+    { t: 'Historial de 5', d: 'Guarda cada depósito y retiro en un arreglo de 5. La opción 5 los muestra.', test: src => {
+      if (!/dimension/i.test(src)) return { ok: false, msg: 'Necesitas un arreglo: Dimension historial[5]' };
+      let mark = 0; const q = ['1234', '2', '100', '2', '200', '2', '300', '2', '400', '2', '500', '2', '600', '5', '6']; let i = 0;
+      const r = PSI.runAuto(src, (qq, n, out) => { if (i === 13) mark = out.length; return i < q.length ? q[i++] : null; });
+      if (r.error) return { ok: false, msg: errMsg(r) };
+      const h = r.out.slice(mark).join(' | ');
+      return h.includes('600') && h.includes('200') ? { ok: true, msg: 'Hice 6 depósitos y el historial mostró los más recientes. Revisa a mano que solo salgan 5.' } : { ok: false, msg: 'Hice 6 depósitos (100 a 600) y al elegir 5 no vi 200 y 600 en el historial.' };
+    } },
+    { t: 'Cambio de NIP', d: 'Pide el NIP anterior, luego el nuevo dos veces. Si no coinciden, muestra un mensaje con "no coinciden".', test: src => {
+      const a = PSI.runAuto(src, seq(['1234', '4', '1234', '5555', '5555', '6'], null)); if (a.error) return { ok: false, msg: errMsg(a) };
+      if (!Object.values(a.env.vars).some(c => c.v === 5555 || c.v === '5555')) return { ok: false, msg: 'Cambié el NIP a 5555 pero no quedó guardado en ninguna variable.' };
+      const b = PSI.runAuto(src, seq(['1234', '4', '1234', '5555', '6666', '6'], null)); if (b.error) return { ok: false, msg: errMsg(b) };
+      return /coincid/i.test(b.out.join(' ')) ? { ok: true, msg: 'El cambio funciona y detecta cuando los NIP nuevos no coinciden.' } : { ok: false, msg: 'Con 5555 y 6666 no vi el mensaje "no coinciden".' };
+    } }
+  ]
+};
+/* ----- Laboratorio ----- */
+ENG.lab = (el, l) => {
+  const src0 = S.code[l.id] || l.start;
+  el.innerHTML = `<div class="lab"><div><div class="row" style="margin-bottom:8px"><button class="btn" id="run">Ejecutar</button><button class="btn alt" id="step">Siguiente paso</button><button class="btn alt" id="stop">Detener</button></div>
+  <div class="ed"><div class="gut" id="gut"></div><textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código">${esc(src0)}</textarea></div>
+  <div class="row" style="margin-top:8px"><button class="btn alt" id="load">Cargar mi archivo .psc</button><button class="btn alt" id="dl">Descargar .psc</button><button class="btn alt" id="rst">Volver al inicio</button></div><div id="linebox" class="foot" style="margin-top:6px"></div></div>
+  <div><div class="tabs" role="tablist">${['Consola', 'Cajas', 'Prueba de escritorio', 'Diagrama'].map((t, i) => `<button class="tab ${i ? '' : 'on'}" data-t="${i}" role="tab">${t}</button>`).join('')}</div>
+  <div data-p="0"><div class="cons" id="cons"><div class="sys">Presiona "Ejecutar". Cuando el programa haga Leer, aquí aparece un cuadro para escribir.</div></div></div>
+  <div data-p="1" hidden><div class="boxes" id="vars"><p>Ejecuta tu programa para ver las cajas (variables) y cómo cambian. Con "Siguiente paso" lo ves línea por línea.</p></div></div>
+  <div data-p="2" hidden><div class="scroll" id="trace"><p>Ejecuta tu programa completo. Aquí aparecerá la tabla con cada paso: es tu prueba de escritorio.</p></div></div>
+  <div data-p="3" hidden><div class="row" style="margin-bottom:8px"><button class="btn alt" id="dflow">Dibujar mi diagrama</button><button class="btn alt" id="dsvg">Descargar imagen</button><button class="btn alt" id="dzoom">Ampliar</button></div><div id="flow" class="flowwrap"><p style="color:#13203f">Toca "Dibujar mi diagrama".</p></div></div></div></div>
+  <h3 style="margin-top:22px">Retos</h3><div id="retos"></div>`;
+  const code = $('#code'), gut = $('#gut');
+  let hl = null, bad = false;
+  const gutter = () => { const n = code.value.split('\n').length; gut.innerHTML = Array.from({ length: n }, (_, i) => i + 1 === hl ? (bad ? `<i>${i + 1}</i>` : `<b>${i + 1}</b>`) : String(i + 1)).join('\n'); gut.scrollTop = code.scrollTop; };
+  let tmr; code.oninput = () => { gutter(); clearTimeout(tmr); tmr = setTimeout(() => { S.code[l.id] = code.value; save(); }, 400); };
+  code.onscroll = () => { gut.scrollTop = code.scrollTop; };
+  code.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); const s = code.selectionStart; code.setRangeText('\t', s, code.selectionEnd, 'end'); code.oninput(); } };
+  gutter();
+  const tabs = i => { $$('.tab', el).forEach(t => t.classList.toggle('on', +t.dataset.t === i)); $$('[data-p]', el).forEach(p => p.hidden = +p.dataset.p !== i); };
+  $$('.tab', el).forEach(t => t.onclick = () => { tabs(+t.dataset.t); if (+t.dataset.t === 3) drawFlow(); });
+  const lines = () => code.value.split('\n');
+  const rn = makeRunner({ src: () => code.value, cons: $('#cons'), vars: $('#vars'),
+    onLine: (n, isErr) => { hl = n; bad = !!isErr; gutter(); $('#linebox').innerHTML = n ? `${isErr ? 'Error en' : 'Ejecutando'} la línea ${n}: <code>${esc((lines()[n - 1] || '').trim())}</code>` : ''; if (n) { const lh = 22.5; code.scrollTop = Math.max(0, (n - 4) * lh); } },
+    onEnd: (io, err) => { if (io) traceTable(io); } });
+  function traceTable(io) {
+    const tr = io.trace || []; if (!tr.length) return;
+    const cols = [...new Set(tr.flatMap(r => Object.keys(r.vars)))];
+    const rows = tr.slice(0, 200);
+    $('#trace').innerHTML = `<table class="tbl"><thead><tr><th>Línea</th><th>Instrucción</th>${cols.map(c => `<th>${esc(c)}</th>`).join('')}<th>Pantalla</th></tr></thead><tbody>${rows.map(r => `<tr><td class="n">${r.line}</td><td><code>${esc(r.text)}</code></td>${cols.map(c => `<td>${esc(r.vars[c] ?? '')}</td>`).join('')}<td>${esc(r.out)}</td></tr>`).join('')}</tbody></table>${tr.length > 200 ? '<p>Se muestran los primeros 200 pasos.</p>' : ''}<p class="foot">Compara esta tabla con la que hiciste a mano. Para tu documento, haz la tuya con 1 o 2 ejemplos.</p>`;
+  }
+  function drawFlow() {
+    try { const parts = PSI.flow(PSI.parse(code.value)); $('#flow').innerHTML = parts.map(p => `<p style="color:#13203f;font-weight:800;margin:8px 0 4px">${esc(p.name)}</p>${p.svg}`).join(''); }
+    catch (e) { $('#flow').innerHTML = `<p style="color:#b01e12">No puedo dibujarlo porque hay un error${e.line ? ' en la línea ' + e.line : ''}: ${esc(e.message)}</p>`; }
+  }
+  $('#dflow').onclick = drawFlow;
+  $('#dzoom').onclick = () => { const w = $('#flow'); w.classList.toggle('zoom'); $('#dzoom').textContent = w.classList.contains('zoom') ? 'Ajustar' : 'Ampliar'; };
+  $('#dsvg').onclick = () => { const svg = $('#flow svg'); if (!svg) { drawFlow(); return toast('Primero dibuja el diagrama'); } svgToPng(svg, 'diagrama.png'); };
+  $('#run').onclick = () => { tabs(0); hl = null; rn.start('run'); };
+  $('#step').onclick = () => { if (!rn.running()) tabs(1); rn.step(); };
+  $('#stop').onclick = () => rn.stop();
+  $('#rst').onclick = () => { if ($('#rst').dataset.sure) { code.value = l.start; code.oninput(); $('#rst').textContent = 'Volver al inicio'; delete $('#rst').dataset.sure; } else { $('#rst').dataset.sure = 1; $('#rst').textContent = '¿Seguro? Toca otra vez'; } };
+  $('#dl').onclick = () => download(new Blob([code.value], { type: 'text/plain' }), (l.retos === 'atm' ? 'Cajero' : 'CalcularIVA') + '.psc');
+  $('#load').onclick = () => { const f = $('#filein'); f.value = ''; f.onchange = () => { const file = f.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => { code.value = String(rd.result).replace(/\r/g, ''); code.oninput(); toast('Archivo cargado: ' + file.name); }; rd.readAsText(file, 'utf-8'); }; f.click(); };
+  // retos
+  const set = RETOS[l.retos];
+  const drawRetos = () => {
+    $('#retos').innerHTML = set.map((r, i) => { const id = l.retos + i; return `<div class="challenge ${S.retos[id] ? 'done' : ''}"><h4>${S.retos[id] ? '✓ ' : ''}${i + 1}. ${esc(r.t)}</h4><p>${esc(r.d)}</p><button class="btn alt" data-r="${i}" style="min-height:38px;padding:6px 14px">Revisar mi código</button><div id="rf${i}"></div></div>`; }).join('');
+    $$('[data-r]', el).forEach(b => b.onclick = () => {
+      const i = +b.dataset.r, r = set[i], id = l.retos + i; const res = r.test(code.value);
+      $('#rf' + i).innerHTML = `<div class="fb ${res.ok ? 'ok' : 'no'}">${res.msg}</div>`;
+      if (res.ok && !S.retos[id]) { S.retos[id] = true; addXp(30, 'Reto superado'); b.closest('.challenge').classList.add('done'); }
+      if (set.every((x, k) => S.retos[l.retos + k])) complete(l);
+    });
+  };
+  drawRetos();
+};
+
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Descargando ' + name); }
+function svgToPng(svg, name) {
+  const xml = new XMLSerializer().serializeToString(svg); const style = `<style>${[...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).filter(t => /\.(flow|mm)/.test(t)).join('\n'); } catch (e) { return ''; } }).join('\n')}</style>`;
+  const full = xml.replace(/^<svg([^>]*)>/, (m) => m + style);
+  const img = new Image(); const w = +svg.getAttribute('width') || svg.viewBox.baseVal.width, h = +svg.getAttribute('height') || svg.viewBox.baseVal.height;
+  img.onload = () => { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.scale(2, 2); x.drawImage(img, 0, 0, w, h); c.toBlob(b => download(b, name)); };
+  img.onerror = () => download(new Blob([full], { type: 'image/svg+xml' }), name.replace('.png', '.svg'));
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
+}
+
+/* ----- Simulador de cajero ----- */
+ENG.atm = (el, l) => {
+  const st = { nip: 1234, saldo: 2000, intento: 0, opcion: '', hist: [], state: 'nip', buf: '', tmp: null };
+  const need = { saldo: 'Consultar saldo', dep: 'Depositar', ret: 'Retiro válido', rech: 'Retiro rechazado', nip: 'Cambiar NIP', hist: 'Ver historial', salir: 'Salir' };
+  const used = S.atmUsed;
+  const LIGHTS = ['Repetir … Hasta Que', 'Mientras / ciclo del menú', 'Si … Entonces', 'Segun', 'Arreglo historial[5]', 'Funcion RetiroValido'];
+  let on = [], why = 'Escribe tu NIP y presiona Aceptar.';
+  const menuTxt = '1 Saldo\n2 Depositar\n3 Retirar\n4 Cambiar NIP\n5 Historial\n6 Salir';
+  let screen = 'BIENVENIDO\nIngresa tu NIP (4 dígitos)';
+  const mov = (t, m) => { st.hist.push(t + ' $' + m); if (st.hist.length > 5) st.hist.shift(); };
+  const mark = k => { if (!used[k]) { used[k] = true; S.atmUsed = used; save(); } };
+  function accept() {
+    const v = st.buf; st.buf = ''; const n = Number(v);
+    switch (st.state) {
+      case 'nip': st.intento++; on = [0, 2];
+        if (n === st.nip) { st.state = 'menu'; screen = 'NIP correcto. ¡Bienvenido!\n\n' + menuTxt; why = 'Repetir pidió el NIP; Si comparó: nip = 1234 → correcto. Ahora empieza el menú cíclico.'; }
+        else if (st.intento >= 3) { st.state = 'lock'; screen = 'NIP incorrecto 3 veces.\nCUENTA BLOQUEADA'; why = 'Repetir … Hasta Que intento = 3: se acabaron los intentos y el programa termina.'; }
+        else { screen = `NIP incorrecto. Intento ${st.intento} de 3\nIngresa tu NIP`; why = 'Si nip ≠ 1234 → incorrecto. Repetir vuelve a pedirlo (intento = ' + st.intento + ').'; }
+        break;
+      case 'menu': st.opcion = v; on = [1, 3];
+        if (v === '1') { screen = `Tu saldo es: $${st.saldo}\n\n` + menuTxt; why = 'Segun opcion: caso 1 → Escribir saldo.'; mark('saldo'); }
+        else if (v === '2') { st.state = 'dep'; screen = 'DEPÓSITO\n¿Cuánto vas a depositar?'; why = 'Segun opcion: caso 2 → Leer monto.'; }
+        else if (v === '3') { st.state = 'ret'; screen = 'RETIRO (múltiplos de $100)\n¿Cuánto quieres retirar?'; why = 'Segun opcion: caso 3 → Leer monto.'; }
+        else if (v === '4') { st.state = 'n1'; screen = 'CAMBIO DE NIP\nEscribe tu NIP actual'; why = 'Segun opcion: caso 4.'; }
+        else if (v === '5') { on = [1, 3, 4]; screen = 'HISTORIAL\n' + (st.hist.length ? st.hist.map((h, i) => `[${i + 1}] ${h}`).join('\n') : '(sin movimientos)') + '\n\n' + menuTxt; why = 'Para i <- 1 Hasta n: recorre el arreglo historial y lo muestra.'; mark('hist'); }
+        else if (v === '6') { st.state = 'fin'; screen = 'Gracias por usar el cajero.\n¡Hasta pronto!'; why = 'Opción 6: la condición del ciclo (Hasta Que opcion = 6) se cumple y el menú termina.'; mark('salir'); }
+        else { screen = 'Opción no válida\n\n' + menuTxt; why = 'Segun … De Otro Modo: atrapa cualquier opción que no existe.'; }
+        break;
+      case 'dep': on = [2]; st.state = 'menu';
+        if (!(n > 0)) { screen = 'El depósito debe ser mayor a 0\n\n' + menuTxt; why = 'Si monto <= 0 → rechazado.'; }
+        else { st.saldo += n; mov('Depósito', n); on = [2, 4]; screen = `Depositaste $${n}\nSaldo: $${st.saldo}\n\n` + menuTxt; why = 'Si monto > 0 → saldo <- saldo + monto, y se guarda en el arreglo historial.'; mark('dep'); }
+        break;
+      case 'ret': on = [5, 2]; st.state = 'menu';
+        if (!(n > 0)) { screen = 'El monto debe ser mayor a 0'; why = 'RetiroValido: monto > 0 es FALSO.'; mark('rech'); }
+        else if (n % 100 !== 0) { screen = `Solo múltiplos de $100\n(${n} MOD 100 = ${n % 100})`; why = 'RetiroValido: monto MOD 100 = 0 es FALSO.'; mark('rech'); }
+        else if (n > st.saldo) { screen = `Saldo insuficiente\nTienes $${st.saldo}`; why = 'RetiroValido: monto <= saldo es FALSO.'; mark('rech'); }
+        else { st.saldo -= n; mov('Retiro', n); on = [5, 2, 4]; screen = `Retira tu efectivo: $${n}\nSaldo: $${st.saldo}`; why = 'RetiroValido regresó VERDADERO (las 3 condiciones con Y). saldo <- saldo - monto.'; mark('ret'); }
+        screen += '\n\n' + menuTxt; break;
+      case 'n1': on = [2]; if (n === st.nip) { st.state = 'n2'; screen = 'Escribe tu NIP nuevo'; why = 'Si nipAnterior = nip → puede continuar.'; } else { st.state = 'menu'; screen = 'NIP actual incorrecto\n\n' + menuTxt; why = 'Si nipAnterior ≠ nip → se cancela el cambio.'; } break;
+      case 'n2': if (!/^\d{4}$/.test(v)) { screen = 'El NIP debe tener 4 dígitos\nEscribe tu NIP nuevo'; on = [2]; why = 'Validación extra: Longitud(nip) = 4.'; break; } st.tmp = n; st.state = 'n3'; screen = 'Confirma tu NIP nuevo'; on = []; why = 'Se lee el NIP nuevo dos veces.'; break;
+      case 'n3': on = [2]; st.state = 'menu'; if (n === st.tmp) { st.nip = n; screen = 'NIP actualizado\n\n' + menuTxt; why = 'Si nuevo1 = nuevo2 → nip <- nuevo1.'; mark('nip'); } else { screen = 'Los NIP no coinciden\n\n' + menuTxt; why = 'Si nuevo1 ≠ nuevo2 → no se cambia.'; } break;
+    }
+    draw();
+    if (Object.keys(need).every(k => used[k])) complete(l);
+  }
+  function draw() {
+    const showBuf = st.state === 'nip' || st.state.startsWith('n') ? '•'.repeat(st.buf.length) : st.buf;
+    el.innerHTML = `<div class="grid2"><div class="atm"><div class="scr" aria-live="polite">${esc(screen).replace(/\n/g, '<br>')}<br><span class="h">&gt; ${esc(showBuf)}_</span></div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-k="${d}">${d}</button>`).join('')}<button class="r" data-k="c">Cancelar</button><button data-k="0">0</button><button class="y" data-k="b">Borrar</button></div><div class="pad" style="grid-template-columns:1fr"><button class="g" data-k="ok">Aceptar</button></div>
+    ${st.state === 'lock' || st.state === 'fin' ? '<div class="pad" style="grid-template-columns:1fr"><button data-k="re">Volver a empezar</button></div>' : ''}</div>
+    <div><p><b>Estructura que se usó:</b></p><div class="lights">${LIGHTS.map((t, i) => `<span class="light ${on.includes(i) ? 'on' : ''}">${t}</span>`).join('')}</div><div class="fb ok" style="font-weight:600">${esc(why)}</div>
+    <p><b>Variables:</b></p><div class="boxes"><div class="box"><small>nip</small><span>${st.nip}</span></div><div class="box"><small>intento</small><span>${st.intento}</span></div><div class="box"><small>saldo</small><span>${st.saldo}</span></div><div class="box"><small>opcion</small><span>${esc(st.opcion || '·')}</span></div></div>
+    <p style="margin-top:10px"><b>historial[1..5]:</b></p><div class="slots">${[0, 1, 2, 3, 4].map(i => `<div class="slot"><b>[${i + 1}]</b>${esc(st.hist[i] || '·')}</div>`).join('')}</div>
+    <p style="margin-top:12px"><b>Prueba todo:</b> ${Object.entries(need).map(([k, t]) => `<span class="chip ${used[k] ? 'ok' : ''}">${used[k] ? '✓ ' : ''}${t}</span>`).join('')}</p></div></div>`;
+    $$('[data-k]', el).forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === 're') { Object.assign(st, { nip: 1234, saldo: 2000, intento: 0, opcion: '', hist: [], state: 'nip', buf: '' }); screen = 'BIENVENIDO\nIngresa tu NIP (4 dígitos)'; on = []; why = 'Empezamos de nuevo.'; return draw(); }
+      if (st.state === 'lock' || st.state === 'fin') return;
+      if (k === 'ok') return accept();
+      if (k === 'b') st.buf = st.buf.slice(0, -1);
+      else if (k === 'c') { st.buf = ''; if (st.state !== 'nip') { st.state = 'menu'; screen = 'Operación cancelada\n\n' + menuTxt; } }
+      else if (st.buf.length < 6) st.buf += k;
+      draw();
+    });
+  }
+  draw();
+};
+
+/* ----- Arreglo historial ----- */
+ENG.arreglo = (el, l) => {
+  const h = []; let n = 0, count = 0, last = '', moved = false;
+  const draw = () => {
+    el.innerHTML = `<div class="row"><button class="btn" data-m="Depósito">Depositar</button><button class="btn coral" data-m="Retiro">Retirar</button></div>
+    <p style="margin-top:12px"><b>n</b> (cuántos hay) = <code>${n}</code> · movimientos hechos: ${count}</p>
+    <div class="slots">${[0, 1, 2, 3, 4].map(i => `<div class="slot" style="${moved && i < 4 ? 'border-color:var(--sun)' : ''}${i === n - 1 && count ? ';border-color:var(--ok)' : ''}"><b>historial[${i + 1}]</b>${esc(h[i] || '·')}</div>`).join('')}</div>
+    <div class="fb ${moved ? 'no' : 'ok'}" style="font-weight:600">${last || 'Haz al menos 7 movimientos para ver qué pasa cuando el arreglo se llena.'}</div>
+    <pre class="mono" style="background:var(--code);color:var(--codeink);padding:12px;border-radius:12px;font-size:13px">Si n &lt; 5 Entonces
+	n &lt;- n + 1                    // todavía hay lugar
+SiNo
+	Para i &lt;- 1 Hasta 4 Hacer      // está lleno: recorrer
+		historial[i] &lt;- historial[i+1]
+	FinPara
+FinSi
+historial[n] &lt;- movimiento      // guardar el nuevo</pre>`;
+    $$('[data-m]', el).forEach(b => b.onclick = () => {
+      const m = b.dataset.m + ' $' + (Math.floor(Math.random() * 9) + 1) * 100; count++;
+      if (n < 5) { n++; h[n - 1] = m; moved = false; last = `Había lugar: n subió a ${n} y se guardó en historial[${n}].`; }
+      else { for (let i = 0; i < 4; i++) h[i] = h[i + 1]; h[4] = m; moved = true; last = 'Estaba lleno: cada movimiento bajó una casilla (el más viejo se perdió) y el nuevo entró en historial[5].'; }
+      draw(); if (count >= 7) complete(l);
+    });
+  };
+  draw();
+};
+
+/* ----- Mapa mental ----- */
+ENG.mapa = (el, l) => {
+  let root = S.map || { t: 'Tema central del video', g: 0, k: [] };
+  const persist = () => { S.map = root; save(); };
+  const all = (n, d = 0, out = []) => { out.push({ n, d }); n.k.forEach(c => all(c, d + 1, out)); return out; };
+  function editor(n, path, d) {
+    return `<div class="mmnode" style="margin-left:${d * 18}px"><input class="t" data-p="${path}" value="${esc(n.t)}" aria-label="Texto del nodo"><select class="t" data-g="${path}" aria-label="Etiqueta">${MM_TAGS.map((t, i) => `<option value="${i}" ${+n.g === i ? 'selected' : ''}>${t[0]}</option>`).join('')}</select><button class="mini" data-add="${path}" title="Agregar idea hija" aria-label="Agregar idea hija">+</button>${d ? `<button class="mini" data-up="${path}" aria-label="Subir">↑</button><button class="mini" data-del="${path}" aria-label="Borrar">✕</button>` : ''}</div>${n.k.map((c, i) => editor(c, path + '.' + i, d + 1)).join('')}`;
+  }
+  const get = p => p.split('.').slice(1).reduce((n, i) => n.k[+i], root);
+  const parent = p => get(p.split('.').slice(0, -1).join('.'));
+  function wrap(t) { const w = String(t).split(/\s+/); const lines = []; let cur = ''; w.forEach(x => { if ((cur + ' ' + x).trim().length > 22) { if (cur) lines.push(cur); cur = x; } else cur = (cur + ' ' + x).trim(); }); if (cur) lines.push(cur); return lines.slice(0, 4); }
+  function svg() {
+    const NW = 170, GX = 60, GY = 12;
+    const size = n => { n._l = wrap(n.t || '…'); n._h = n._l.length * 16 + 16; n._w = Math.min(190, Math.max(80, Math.max(...n._l.map(s => s.length)) * 7.6 + 22)); n.k.forEach(size); n._sh = Math.max(n._h, n.k.reduce((a, c) => a + c._sh, 0) + GY * Math.max(0, n.k.length - 1)); };
+    size(root);
+    const L = root.k.filter((_, i) => i % 2 === 1), R = root.k.filter((_, i) => i % 2 === 0);
+    const hs = side => side.reduce((a, c) => a + c._sh, 0) + GY * Math.max(0, side.length - 1);
+    const H = Math.max(root._h, hs(L), hs(R)) + 40;
+    const depth = (n) => 1 + Math.max(0, ...n.k.map(depth));
+    const dl = Math.max(0, ...L.map(depth)), dr = Math.max(0, ...R.map(depth));
+    const cx = 20 + dl * (NW + GX) + root._w / 2; const W = cx + root._w / 2 + dr * (NW + GX) + 20; const cy = H / 2;
+    let s = '';
+    const box = (n, x, y) => { const c = MM_TAGS[n.g] ? MM_TAGS[n.g][1] : '#2b6cff'; s += `<rect x="${x - n._w / 2}" y="${y - n._h / 2}" width="${n._w}" height="${n._h}" rx="10" fill="${c}"/>` + n._l.map((t, i) => `<text x="${x}" y="${y - n._h / 2 + 22 + i * 16}" text-anchor="middle" fill="#fff" font-family="Nunito, sans-serif" font-size="13" font-weight="700">${esc(t)}</text>`).join(''); };
+    const place = (n, x, ytop, dir) => {
+      const y = ytop + n._sh / 2; let cy2 = ytop + (n._sh - (n.k.reduce((a, c) => a + c._sh, 0) + GY * Math.max(0, n.k.length - 1))) / 2;
+      n.k.forEach(c => { const cxx = x + dir * (NW + GX); const ccy = cy2 + c._sh / 2; const x1 = x + dir * n._w / 2, x2 = cxx - dir * c._w / 2; s += `<path d="M${x1},${y} C${(x1 + x2) / 2},${y} ${(x1 + x2) / 2},${ccy} ${x2},${ccy}" stroke="${MM_TAGS[c.g] ? MM_TAGS[c.g][1] : '#999'}" stroke-width="2.5" fill="none" opacity=".7"/>`; place(c, cxx, cy2, dir); cy2 += c._sh + GY; });
+      box(n, x, y);
+    };
+    const side = (arr, dir) => { let y = cy - hs(arr) / 2; arr.forEach(c => { const x = cx + dir * (root._w / 2 + GX + c._w / 2); const ccy = y + c._sh / 2; s += `<path d="M${cx + dir * root._w / 2},${cy} C${cx + dir * (root._w / 2 + GX / 2)},${cy} ${cx + dir * (root._w / 2 + GX / 2)},${ccy} ${x - dir * c._w / 2},${ccy}" stroke="${MM_TAGS[c.g] ? MM_TAGS[c.g][1] : '#999'}" stroke-width="4" fill="none" opacity=".7"/>`; placeAt(c, x, y, dir); y += c._sh + GY; }); };
+    const placeAt = (n, x, ytop, dir) => place(n, x, ytop, dir);
+    side(R, 1); side(L, -1); box(root, cx, cy);
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="mm" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`;
+  }
+  function stats() {
+    const a = all(root); const tags = new Set(a.map(x => +x.n.g)); const dep = Math.max(...a.map(x => x.d)) + 1;
+    const items = [[a.length >= 15, `Al menos 15 ideas (llevas ${a.length})`], [dep >= 3, `Al menos 3 niveles: centro → rama → detalle (llevas ${dep})`], [root.k.length >= 4, `Al menos 4 conceptos principales (llevas ${root.k.length})`], [tags.size >= 8, `Al menos 8 tipos de etiqueta distintos (llevas ${tags.size})`], [tags.has(11), 'Incluye ejemplos'], [tags.has(18), 'Incluye una conclusión'], [a.every(x => x.n.t.split(/\s+/).length <= 12), 'Frases cortas (máximo 12 palabras por idea)']];
+    return { ok: items.every(x => x[0]), html: items.map(([o, t]) => `<span class="chip ${o ? 'ok' : ''}">${o ? '✓ ' : '○ '}${t}</span>`).join('') };
+  }
+  function draw() {
+    persist(); const st = stats();
+    el.innerHTML = `<p>Escribe el tema en el primer cuadro. Usa <b>+</b> para agregar ideas hijas. Elige la etiqueta de cada idea: el color cambia solo.</p><div class="mmtree">${editor(root, 'r', 0)}</div>
+    <h3 style="margin-top:18px">Revisión automática</h3><div id="mmst">${st.html}</div>
+    <h3 style="margin-top:18px">Tu mapa</h3><div class="row" style="margin-bottom:8px"><button class="btn" id="mpng">Descargar como imagen (PNG)</button><button class="btn alt" id="mjson">Guardar proyecto</button><button class="btn alt" id="mload">Abrir proyecto</button></div>
+    <div class="mmsvg" id="mmv">${svg()}</div><div class="legend" style="margin-top:8px">${MM_TAGS.map(t => `<span><i style="background:${t[1]}"></i>${t[0]}</span>`).join('')}</div>`;
+    const refresh = () => { persist(); const s2 = stats(); $('#mmst').innerHTML = s2.html; $('#mmv').innerHTML = svg(); if (s2.ok) complete(l); };
+    $$('[data-p]', el).forEach(i => i.oninput = () => { get(i.dataset.p).t = i.value; refresh(); });
+    $$('[data-g]', el).forEach(i => i.onchange = () => { get(i.dataset.g).g = +i.value; refresh(); });
+    $$('[data-add]', el).forEach(b => b.onclick = () => { const n = get(b.dataset.add); n.k.push({ t: 'Nueva idea', g: n === root ? 1 : 2, k: [] }); draw(); const ins = $$('.mmtree input', el); });
+    $$('[data-del]', el).forEach(b => b.onclick = () => { const p = b.dataset.del; const par = parent(p); par.k.splice(+p.split('.').pop(), 1); draw(); });
+    $$('[data-up]', el).forEach(b => b.onclick = () => { const p = b.dataset.up; const par = parent(p); const i = +p.split('.').pop(); if (i > 0) [par.k[i - 1], par.k[i]] = [par.k[i], par.k[i - 1]]; draw(); });
+    $('#mpng').onclick = () => svgToPng($('.mmsvg svg', el), 'MapaMental.png');
+    $('#mjson').onclick = () => download(new Blob([JSON.stringify(root)], { type: 'application/json' }), 'MapaMental_proyecto.json');
+    $('#mload').onclick = () => { const f = $('#filein'); f.value = ''; f.onchange = () => { const rd = new FileReader(); rd.onload = () => { try { const j = JSON.parse(rd.result); if (j && j.k) { root = j; draw(); toast('Proyecto abierto'); } } catch (e) { toast('Ese archivo no es un proyecto de mapa'); } }; rd.readAsText(f.files[0]); }; f.click(); };
+    if (st.ok) complete(l);
+  }
+  draw();
+};
+
+/* ----- Contraseñas ----- */
+ENG.pass = (el, l) => {
+  el.innerHTML = `<label class="f" for="pw">Contraseña de práctica (inventada)</label><input class="t mono" id="pw" autocomplete="off" spellcheck="false"><div class="gauge" style="margin-top:12px"><i id="pwg" style="width:0"></i></div><p id="pwl" style="font-weight:800;margin-top:8px"></p><div id="pwt"></div>`;
+  $('#pw').oninput = () => {
+    const p = $('#pw').value; let sc = 0; const tips = [];
+    if (p.length >= 8) sc++; else tips.push('Que tenga al menos 8 caracteres (mejor 12 o más).');
+    if (p.length >= 12) sc++;
+    if (/[a-z]/.test(p) && /[A-Z]/.test(p)) sc++; else tips.push('Mezcla mayúsculas y minúsculas.');
+    if (/\d/.test(p)) sc++; else tips.push('Agrega números.');
+    if (/[^A-Za-z0-9]/.test(p)) sc++; else tips.push('Agrega un símbolo como ! . # *');
+    if (/(1234|qwerty|password|contraseña|abc|0000|1111)/i.test(p)) { sc = Math.min(sc, 1); tips.push('Evita secuencias fáciles como 1234 o qwerty.'); }
+    const lv = ['Muy débil', 'Débil', 'Regular', 'Buena', 'Fuerte', 'Muy fuerte'][sc];
+    $('#pwg').style.width = (sc / 5 * 100) + '%'; $('#pwl').textContent = p ? lv : '';
+    $('#pwt').innerHTML = tips.length && p ? `<div class="fb no">${tips.join('<br>')}</div>` : p ? '<div class="fb ok">¡Excelente! Recuerda: una contraseña distinta para cada cuenta y nunca la compartas.</div>' : '';
+    if (sc >= 4) complete(l);
+  };
+};
+
+/* ----- Conclusión ----- */
+ENG.concl = (el, l) => {
+  const words = s => (s || '').trim().split(/\s+/).filter(Boolean).length;
+  el.innerHTML = CONCL_Q.map((q, i) => `<label class="f" for="cq${i}">${i + 1}. ${esc(q)}</label><textarea class="t" id="cq${i}" data-i="${i}" rows="2" placeholder="Escribe con tus palabras…">${esc(S.concl[i] || '')}</textarea>`).join('') + `<h3 style="margin-top:18px">Tu conclusión</h3><div class="lcard" id="cprev"></div><div class="row" style="margin-top:10px"><button class="btn" id="ccopy">Copiar conclusión</button><span id="cw" class="foot" style="margin:0"></span></div>`;
+  const upd = () => {
+    const txt = CONCL_Q.map((q, i) => (S.concl[i] || '').trim()).filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' ');
+    $('#cprev').textContent = txt || 'Aquí aparecerá tu párrafo.';
+    const ready = CONCL_Q.filter((q, i) => words(S.concl[i]) >= 6).length;
+    $('#cw').textContent = `${ready} de 11 respuestas completas (mínimo 6 palabras) · ${words(txt)} palabras`;
+    if (ready === 11) complete(l);
+  };
+  $$('textarea', el).forEach(t => t.oninput = () => { S.concl[t.dataset.i] = t.value; save(); upd(); });
+  $('#ccopy').onclick = async () => { try { await navigator.clipboard.writeText($('#cprev').textContent); toast('Conclusión copiada'); } catch (e) { toast('Selecciona el texto y usa Ctrl+C'); } };
+  upd();
+};
+
+/* ----- Detective ----- */
+ENG.detect = (el, l) => {
+  const qs = shuffle(CASOS); let k = 0, ok = 0; const miss = {};
+  const draw = () => {
+    if (k >= qs.length) {
+      const pct = Math.round(ok / qs.length * 100);
+      const lvl = pct >= 90 ? ['Experto en ciberseguridad', 'Detectas casi cualquier ataque.'] : pct >= 70 ? ['Guardián digital', 'Tienes buen ojo; repasa los que fallaste.'] : pct >= 40 ? ['Aprendiz', 'Vas bien. Vuelve a leer las fichas y repite.'] : ['Novato', 'Lee las fichas con calma y vuelve a jugar.'];
+      const ms = Object.entries(miss);
+      el.innerHTML = `<p class="big">${pct} %</p><div class="gauge"><i style="width:${pct}%"></i></div><h3 style="margin-top:14px">Nivel: ${lvl[0]}</h3><p>${lvl[1]} Acertaste ${ok} de ${qs.length}.</p>${ms.length ? `<p><b>Repasa:</b> ${ms.map(([n, c]) => `<span class="chip no">${esc(n)} (${c})</span>`).join('')}</p>` : '<p>¡No fallaste ninguno!</p>'}<button class="btn" id="dag">Jugar otra vez</button>`;
+      $('#dag').onclick = () => ENG.detect(el, l); if (pct >= 60) complete(l); return;
+    }
+    const [txt, right, opts] = qs[k]; const extra = shuffle([...Array(MALWARE.length).keys()].filter(i => !opts.includes(i) && !((right === 3 && i === 2) || (right === 2 && i === 3))))[0]; const ops = shuffle([...opts, extra]);
+    el.innerHTML = `<div class="qhead"><span>Caso ${k + 1} de ${qs.length}</span><span>Aciertos: ${ok}</span></div><div class="lcard" style="margin:12px 0;font-size:18px">${esc(txt)}</div><p><b>¿Qué ataque es?</b></p>${ops.map(i => `<button class="opt" data-i="${i}">${esc(MALWARE[i].n)}</button>`).join('')}<div id="dfb"></div>`;
+    let lock = false;
+    $$('.opt', el).forEach(b => b.onclick = () => {
+      if (lock) return; lock = true; const i = +b.dataset.i, good = i === right; if (good) ok++; else miss[MALWARE[right].n] = (miss[MALWARE[right].n] || 0) + 1;
+      $$('.opt', el).forEach(x => { if (+x.dataset.i === right) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
+      $('#dfb').innerHTML = `<div class="fb ${good ? 'ok' : 'no'}">${good ? '¡Bien visto! ' : 'Era ' + esc(MALWARE[right].n) + '. '}${esc(MALWARE[right].hace)}</div><button class="btn" id="dnx">Siguiente</button>`;
+      $('#dnx').onclick = () => { k++; draw(); }; $('#dnx').focus();
+    });
+  };
+  draw();
+};
+
+/* ----- Plan del juego ----- */
+ENG.plan = (el, l) => {
+  el.innerHTML = `<div class="grid2"><div><p><b>Así se vería en Scratch:</b></p><div class="scratch"><div class="s-ev">al hacer clic en la bandera verde</div><div class="s-var">dar a puntos el valor 0</div><div class="s-var">dar a número el valor 1</div><div class="s-look">decir "¡Bienvenido, detective!" durante 2 segundos</div><div class="s-ctl">repetir (longitud de preguntas) veces</div><div class="s-sen ind">preguntar (elemento número de preguntas) y esperar</div><div class="s-ctl ind">si &lt;respuesta = elemento número de respuestas&gt; entonces</div><div class="s-var ind" style="margin-left:44px">sumar 1 a puntos</div><div class="s-look ind" style="margin-left:44px">decir "¡Correcto!"</div><div class="s-ctl ind">si no</div><div class="s-look ind" style="margin-left:44px">decir (unir "Era: " elemento número de respuestas)</div><div class="s-var ind">sumar 1 a número</div><div class="s-ctl">si &lt;puntos &gt; 9&gt; entonces decir "Nivel: Experto"</div></div></div>
+  <div><p><b>Es lo mismo que ya aprendiste:</b></p><div class="scroll"><table class="tbl"><thead><tr><th>Scratch</th><th>PSeInt</th><th>Idea</th></tr></thead><tbody>
+  <tr><td>dar a puntos el valor 0</td><td><code>puntos &lt;- 0</code></td><td>Cajas con nombre</td></tr>
+  <tr><td>lista "preguntas"</td><td><code>Dimension preguntas[10]</code></td><td>Arreglo</td></tr>
+  <tr><td>preguntar y esperar</td><td><code>Leer respuesta</code></td><td>Entrada</td></tr>
+  <tr><td>si … entonces … si no</td><td><code>Si … Entonces … SiNo</code></td><td>Decidir</td></tr>
+  <tr><td>repetir 10 veces</td><td><code>Para i &lt;- 1 Hasta 10</code></td><td>Repetir</td></tr>
+  <tr><td>decir</td><td><code>Escribir</code></td><td>Salida</td></tr></tbody></table></div>
+  <p style="margin-top:12px"><b>Para que tu juego sea bueno:</b></p><ul><li>Al menos 10 casos, de varios tipos de ataque.</li><li>Opciones para elegir (botones o letras A, B, C) para que no importe cómo escriben.</li><li>Explica la respuesta correcta cuando fallan.</li><li>Al final, muestra el puntaje y un nivel (Novato, Aprendiz, Guardián, Experto).</li><li>Usa disfraces o fondos para que sea gráfico.</li></ul>
+  <p>Scratch: <a href="https://scratch.mit.edu" target="_blank" rel="noopener">scratch.mit.edu</a> → Crear.</p><button class="btn" id="pok">¡Entendido, voy a planearlo!</button></div></div>`;
+  $('#pok').onclick = () => complete(l);
+};
+
+/* ----- Buscador ----- */
+ENG.busca = (el, l) => {
+  el.innerHTML = `<div class="grid2"><div><label class="f" for="bk">Palabras clave</label><input class="t" id="bk" value="plagio académico">
+  <label class="f" for="bf">Frase exacta (va entre comillas)</label><input class="t" id="bf" placeholder="por ejemplo: derechos de autor">
+  <label class="f" for="bs">Buscar solo en…</label><select class="t" id="bs"><option value="">Cualquier sitio</option><option value="site:edu">Sitios educativos (.edu)</option><option value="site:unam.mx">UNAM</option><option value="site:gob.mx">Gobierno de México (.gob.mx)</option><option value="site:org">Organizaciones (.org)</option></select>
+  <label class="f" for="bt">Tipo de archivo</label><select class="t" id="bt"><option value="">Cualquiera</option><option value="filetype:pdf">PDF</option></select>
+  <label class="f" for="bx">Excluir esta palabra</label><input class="t" id="bx" placeholder="por ejemplo: venta"></div>
+  <div><p><b>Tu búsqueda:</b></p><div class="mono" id="bq" style="background:var(--code);color:var(--codeink);padding:14px;border-radius:12px;font-size:16px;overflow-wrap:anywhere"></div><ul id="bexp"></ul><div class="row"><a class="btn" id="bgs" target="_blank" rel="noopener" style="text-decoration:none">Abrir en Google Académico</a><a class="btn alt" id="bgo" target="_blank" rel="noopener" style="text-decoration:none">Abrir en Google</a></div><div id="bfb"></div></div></div>`;
+  const upd = () => {
+    const k = $('#bk').value.trim(), f = $('#bf').value.trim(), s = $('#bs').value, t = $('#bt').value, x = $('#bx').value.trim();
+    const q = [k, f && `"${f}"`, s, t, x && x.split(/\s+/).map(w => '-' + w).join(' ')].filter(Boolean).join(' ');
+    $('#bq').textContent = q || '(vacía)';
+    const ex = []; if (k) ex.push('Palabras clave: busca páginas con esas palabras.'); if (f) ex.push('"Comillas": exige esa frase exacta.'); if (s) ex.push(s + ': solo resultados de ese tipo de sitio.'); if (t) ex.push('filetype:pdf: solo documentos PDF.'); if (x) ex.push('Signo menos: quita resultados con "' + x + '".');
+    $('#bexp').innerHTML = ex.map(e => `<li>${esc(e)}</li>`).join('');
+    $('#bgs').href = 'https://scholar.google.com/scholar?q=' + encodeURIComponent(q); $('#bgo').href = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+    const ops = [f, s, t, x].filter(Boolean).length;
+    $('#bfb').innerHTML = ops >= 2 ? '<div class="fb ok">¡Eso es una búsqueda estratégica! Usaste ' + ops + ' operadores.</div>' : '<div class="fb no">Usa al menos 2 operadores (comillas, sitio, tipo de archivo o excluir).</div>';
+    if (ops >= 2) complete(l);
+  };
+  $$('input,select', el).forEach(i => i.oninput = upd); upd();
+};
+
+/* ----- APA 7 ----- */
+ENG.apa = (el, l) => {
+  let type = 'libro';
+  const F = { libro: [['a', 'Autor(es): Apellido, Nombre; separa autores con ;', 'García Pérez, Ana María; López, Juan'], ['y', 'Año', '2021'], ['t', 'Título del libro', 'Introducción a la ciudadanía digital'], ['e', 'Editorial', 'Editorial UNAM']],
+    articulo: [['a', 'Autor(es)', 'Ruiz, Carla; Torres, Luis; Méndez, Sara'], ['y', 'Año', '2020'], ['t', 'Título del artículo', 'El plagio en estudiantes de bachillerato'], ['r', 'Nombre de la revista', 'Revista Mexicana de Investigación Educativa'], ['v', 'Volumen', '25'], ['n', 'Número', '84'], ['p', 'Páginas', '45-67'], ['u', 'DOI o URL', 'https://doi.org/10.0000/ejemplo']],
+    web: [['a', 'Autor u organización', 'Universidad Nacional Autónoma de México'], ['y', 'Año', '2023'], ['f', 'Día y mes (opcional)', '15 de marzo'], ['t', 'Título de la página', 'Cómo citar en formato APA'], ['s', 'Nombre del sitio (si es distinto del autor)', ''], ['u', 'URL', 'https://www.ejemplo.unam.mx/apa']] };
+  const authors = a => a.split(';').map(x => x.trim()).filter(Boolean).map(x => { if (!x.includes(',')) return { full: x, last: x }; const [last, first] = x.split(',').map(s => s.trim()); return { full: last + ', ' + first.split(/[\s-]+/).filter(Boolean).map(w => w[0].toUpperCase() + '.').join(' '), last }; });
+  const joinA = as => as.length === 1 ? as[0].full : as.length === 2 ? `${as[0].full} y ${as[1].full}` : as.slice(0, -1).map(x => x.full).join(', ') + ', y ' + as[as.length - 1].full;
+  const inText = (as, y) => { const n = as.length === 1 ? as[0].last : as.length === 2 ? `${as[0].last} y ${as[1].last}` : `${as[0].last} et al.`; return { p: `(${n}, ${y})`, nar: `${n} (${y})`, tex: `(${n}, ${y}, p. 15)` }; };
+  const val = {};
+  function build() {
+    const v = k => (val[k] || '').trim(); const as = authors(v('a')); const y = v('y') || 's.f.'; const end = s => /[.?!]$/.test(s) ? s : s + '.';
+    if (!as.length || !v('t')) return null;
+    let ref;
+    if (type === 'libro') ref = `${end(joinA(as))} (${y}). <i>${esc(end(v('t')))}</i> ${esc(end(v('e')))}`;
+    else if (type === 'articulo') ref = `${end(joinA(as))} (${y}). ${esc(end(v('t')))} <i>${esc(v('r'))}</i>, <i>${esc(v('v'))}</i>${v('n') ? '(' + esc(v('n')) + ')' : ''}, ${esc(v('p').replace('-', '–'))}. ${esc(v('u'))}`;
+    else ref = `${end(joinA(as))} (${y}${v('f') ? ', ' + esc(v('f')) : ''}). <i>${esc(end(v('t')))}</i> ${v('s') ? esc(end(v('s'))) + ' ' : ''}${esc(v('u'))}`;
+    return { ref: ref.replace(/^([^<]*)/, m => esc(m).replace(/&amp;/g, '&')), it: inText(as, y), key: as[0].last.toLowerCase() };
+  }
+  function draw() {
+    el.innerHTML = `<div class="tabs">${[['libro', 'Libro'], ['articulo', 'Artículo académico'], ['web', 'Página web']].map(([k, t]) => `<button class="tab ${k === type ? 'on' : ''}" data-ty="${k}">${t}</button>`).join('')}</div>
+    <div class="grid2"><div>${F[type].map(([k, lab, ph]) => `<label class="f" for="ap${k}">${esc(lab)}</label><input class="t" id="ap${k}" data-k="${k}" placeholder="${esc(ph)}" value="${esc(val[k] || '')}">`).join('')}<p class="foot">Los ejemplos grises son inventados: reemplázalos con tu fuente real.</p></div>
+    <div><p><b>Referencia APA 7:</b></p><div class="lcard" id="apref" style="padding-left:2.2em;text-indent:-1.2em;font-family:'Times New Roman',serif;font-size:17px"></div><p style="margin-top:12px"><b>Citas dentro del texto:</b></p><div id="apit"></div><div class="row" style="margin-top:10px"><button class="btn" id="apadd">Agregar a mi lista</button></div>
+    <h3 style="margin-top:18px">Mis referencias (${S.refs.length})</h3><div id="aplist"></div></div></div>`;
+    $$('[data-ty]', el).forEach(b => b.onclick = () => { type = b.dataset.ty; Object.keys(val).forEach(k => delete val[k]); draw(); });
+    $$('[data-k]', el).forEach(i => i.oninput = () => { val[i.dataset.k] = i.value; upd(); });
+    $('#apadd').onclick = () => { const b = build(); if (!b) return toast('Falta autor o título'); S.refs.push({ ref: b.ref, key: b.key }); S.refs.sort((a, c) => a.key.localeCompare(c.key, 'es')); save(); draw(); if (S.refs.length >= 3) complete(l); };
+    list(); upd();
+  }
+  function upd() { const b = build(); $('#apref').innerHTML = b ? b.ref : 'Llena al menos autor y título.'; $('#apit').innerHTML = b ? `<p>Parafraseo: <b>${esc(b.it.p)}</b> o <b>${esc(b.it.nar)}</b></p><p>Textual: "…frase copiada…" <b>${esc(b.it.tex)}</b> <span class="foot">(cambia 15 por la página real)</span></p>` : ''; }
+  function list() {
+    $('#aplist').innerHTML = S.refs.length ? S.refs.map((r, i) => `<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><p style="padding-left:2.2em;text-indent:-1.2em;font-family:'Times New Roman',serif;flex:1">${r.ref}</p><button class="mini" data-rm="${i}" aria-label="Quitar">✕</button></div>`).join('') + '<p class="foot">Ya están en orden alfabético, como pide APA. Agrega al menos 3 para completar el nivel. Al pegarlas en Docs, revisa que las cursivas se conserven.</p>' : '<p>Aún no agregas referencias.</p>';
+    $$('[data-rm]', el).forEach(b => b.onclick = () => { S.refs.splice(+b.dataset.rm, 1); save(); draw(); });
+  }
+  draw();
+};
+
+/* ===== Arranque ===== */
+hud(); route();
+}
+</script>
+</body>
+</html>
